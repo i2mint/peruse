@@ -39,7 +39,7 @@ class MotifDetector:
         self.find_peaks_kwargs = dict(find_peaks_kwargs, distance=distance)
 
     def seq_to_match_scores(self, seq: Sequence):
-        scores = correlate(self.motif, seq, mode='valid')
+        scores = correlate(seq, self.motif, mode='valid')  # seq first: scipy reverses the output when the first input is the shorter
         return scores / self.motif_size
 
     def match_scores_to_peaks(self, scores: Sequence):
