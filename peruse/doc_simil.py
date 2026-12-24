@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping, Callable
 from functools import partial
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -19,6 +19,10 @@ class Utils:
 
 
 _u = Utils()
+
+_mk_vectorizer = partial(
+    TfidfVectorizer, token_pattern=None, tokenizer=list, preprocessor=snips_to_str
+)
 
 
 @dataclass
@@ -37,9 +41,7 @@ class DocSimilScorer:
     ...                   np.array([0., 0.1967998, 0.29289322])).all()
     """
 
-    vectorizer: TfidfVectorizer = TfidfVectorizer(
-        token_pattern=None, tokenizer=list, preprocessor=snips_to_str
-    )
+    vectorizer: TfidfVectorizer = field(default_factory=_mk_vectorizer)
     u = _u
 
     def fit_vectorizer(self, docs):
@@ -73,10 +75,7 @@ from slang import FittableSnipper, Snipper
 class SnipDocSimilScorer(DocSimilScorer):
     """ """
 
-    snipper: Snipper = FittableSnipper()
-    vectorizer: TfidfVectorizer = TfidfVectorizer(
-        token_pattern=None, tokenizer=list, preprocessor=snips_to_str
-    )
+    snipper: Snipper = field(default_factory=FittableSnipper)
 
     def wfs_to_docs(self, wfs):
         return map(list, map(self.snipper.wf_to_snips, wfs))
@@ -113,11 +112,24 @@ from slang import dflt_snips_to_str
 
 @dataclass
 class SnipSeqStore(KvReader):
+    """The documents (windows of ``doc_size`` snips) of a snips sequence, by their start index.
+
+    >>> s = SnipSeqStore([0, 1, 2, 1], doc_size=3)
+    >>> list(s), len(s)
+    ([0, 1], 2)
+    """
+
     snips: Sequence
     doc_size: int = 20
 
+    def _keys(self):
+        return range(max(0, len(self.snips) - self.doc_size + 1))
+
     def __iter__(self):
-        yield from range(len(self.snips) - self.doc_size)
+        yield from self._keys()
+
+    def __contains__(self, k):
+        return k in self._keys()
 
     def __getitem__(self, k):
         #         return self.snips[k:(k + self.doc_size)]
@@ -125,4 +137,4 @@ class SnipSeqStore(KvReader):
         return "".join(dflt_snips_to_str(self.snips[k : (k + self.doc_size)]))
 
     def __len__(self):
-        return len(self.snips)
+        return len(self._keys())

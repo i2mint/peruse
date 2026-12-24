@@ -1,19 +1,23 @@
 """Webservice for single_wf_snip_analysis (Explore a single waveform with slang)"""
 
-import base64
 import json
 import numpy as np
 
 # from flask import jsonify
-from numpy import ndarray, array, frombuffer, ceil
-import soundfile as sf
+from numpy import ndarray, array
 
+from peruse._wf_input import (
+    B64_MIN_BYTES,
+    MIN_BYTES_TO_BE_CONSIDERED_WAV_BYTES,
+    type_of_wf,
+    wf_and_sr_from,
+    wf_from,
+)
 from peruse.single_wf_snip_analysis import (
     TaggedWaveformAnalysis,
     DFLT_TILE_SIZE,
     DFLT_CHK_SIZE,
     DFLT_SR,
-    LDA,
 )
 
 
@@ -51,57 +55,6 @@ def array_or_str(x):
 
 import os
 
-MIN_BYTES_TO_BE_CONSIDERED_WAV_BYTES = 44 + 2 * int(
-    DFLT_SR / DFLT_TILE_SIZE
-)  # header + one tile
-B64_MIN_BYTES = int(4 * ceil(MIN_BYTES_TO_BE_CONSIDERED_WAV_BYTES / 3.0))
-
-
-def type_of_wf(wf):
-    if isinstance(wf, str):
-        try:
-            if wf.startswith("s3://"):
-                return "sref"
-        except:
-            pass
-
-        try:
-            if os.path.isfile(wf):
-                return "local_file"
-        except:
-            pass
-
-        try:
-            if len(wf) >= B64_MIN_BYTES:
-                return "wav_file_bytes"
-        except:
-            pass
-
-        raise ValueError("Couldn't figure out the format of that (string) wf input.")
-    elif isinstance(wf, (list, tuple, ndarray)):
-        return "waveform"
-    else:
-        raise ValueError("Couldn't figure out the format of that wf input.")
-
-
-def wf_from(wf):
-    """
-    Getting a waveform (int16 array) from various sources
-    :param wf: a waveform, a bytesarray or string of int16 bytes, etc.
-    :return: a waveform
-    """
-    wf_type = type_of_wf(wf)
-    if wf_type == "wav_file_bytes":
-        raw = base64.b64decode(wf)
-        return frombuffer(raw[44:], dtype="int16")
-    elif wf_type == "local_file":
-        return sf.read(wf, dtype="int16")
-    elif wf_type == "sref":
-        raise NotImplementedError("Not implemented sref wf_from yet.")
-    else:
-        return wf
-
-
 DFLT_ON_FIT_RETURN_ATTR = (
     "snips",
     "sr",
@@ -117,7 +70,7 @@ DFLT_ON_FIT_RETURN_ATTR = (
 class TaggedWaveformAnalysisForWS(TaggedWaveformAnalysis):
     def __init__(
         self,
-        fv_tiles_model=LDA(n_components=11),
+        fv_tiles_model=None,
         sr=DFLT_SR,
         tile_size_frm=DFLT_TILE_SIZE,
         chk_size_frm=DFLT_CHK_SIZE,
@@ -138,7 +91,9 @@ class TaggedWaveformAnalysisForWS(TaggedWaveformAnalysis):
         self.on_fit_return_attr = on_fit_return_attr
 
     def fit(self, wf, annots_for_tag=None, n_snips=None):
-        wf = wf_from(wf)
+        wf, wf_sr = wf_and_sr_from(wf)
+        if wf_sr is not None:  # a sound file knows its own sample rate
+            self.sr = self.convert_time.sr = wf_sr
         super().fit(wf, annots_for_tag=annots_for_tag, n_snips=n_snips)
         if self.snips is not None:  # TODO: Should be a web service concern!
             if isinstance(self.snips, ndarray):

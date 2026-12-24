@@ -24,11 +24,19 @@ def strongest_frequency_chk_size(
     several near-maximums around it. Perhaps we'd get a more accurate estimate by some statistics over
     several of the top frequencies (``np.argsort(-spectr)[:n]``)?
 
+    :param wf: The waveform
+    :param sr: The sample rate. The chunk size is a number of samples, so it doesn't depend on it.
+    :param wf_to_spectrum: Function giving the magnitudes of the ``np.fft.rfft`` frequencies of ``wf``
+
+    >>> wf = np.sin(2 * np.pi * np.arange(1000) / 50)  # a pattern of 50 samples
+    >>> strongest_frequency_chk_size(wf, sr=44100)
+    50
+
     """
     spectrum = wf_to_spectrum(wf)
-    idx_of_strongest_frequency = np.argmax(spectrum)
-    spectrum_chk_sizes = np.fft.rfftfreq(len(spectrum)) * sr
-    return int(np.round(spectrum_chk_sizes[idx_of_strongest_frequency]))
+    # The first value is the wf's mean, which repeats at no chunk size
+    n_periods_in_wf = 1 + np.argmax(spectrum[1:])
+    return int(np.round(len(wf) / n_periods_in_wf))
 
 
 def named_partial(name, func, *args, **kwargs):
