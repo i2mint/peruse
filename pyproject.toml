@@ -96,6 +96,7 @@ convention = "google"
 [tool.pytest.ini_options]
 minversion = "6.0"
 testpaths = [
+    "peruse",
     "tests",
 ]
 doctest_optionflags = [

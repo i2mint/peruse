@@ -100,8 +100,8 @@ def lazyprop(fn):
     >>> class Test(object):
     ...     @lazyprop
     ...     def a(self):
-    ...         print 'generating "a"'
-    ...         return range(5)
+    ...         print('generating "a"')
+    ...         return list(range(5))
     >>> t = Test()
     >>> t.__dict__
     {}
