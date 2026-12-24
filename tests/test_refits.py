@@ -94,6 +94,20 @@ def test_a_fit_without_tags_keeps_the_given_model_for_later():
     assert twa.fv_tiles_model is model
 
 
+def test_the_default_model_is_the_same_at_each_fit_with_tags():
+    twa = _analysis(n_snips=3)
+    wf = _tones(8)
+    twa.fit(wf)
+    # LDA(n_components=11) needs 12 tags, whether there was a fit before or not
+    with pytest.raises(ValueError, match="n_components"):
+        twa.fit(wf, _tags(len(wf) / SR, n_tags=3))
+    twa.fit(wf, _tags(len(wf) / SR, n_tags=12))
+    assert isinstance(twa.fv_tiles_model, LDA)
+    assert len(twa.classes_) == 12
+    twa.fit(wf)
+    assert not hasattr(twa, "classes_")
+
+
 def test_a_model_set_after_a_fit_without_tags_is_used():
     twa = _analysis(n_snips=3)
     wf = _tones(8)

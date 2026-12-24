@@ -13,6 +13,7 @@ MIN_BYTES_TO_BE_CONSIDERED_WAV_BYTES = 44 + 2 * int(
     DFLT_SR / DFLT_TILE_SIZE
 )  # header + one tile
 B64_MIN_BYTES = int(4 * ceil(MIN_BYTES_TO_BE_CONSIDERED_WAV_BYTES / 3.0))
+MAX_UPLOADED_SAMPLES = DFLT_SR * 60 * 20  # 20 minutes of mono sound
 
 
 def type_of_wf(wf):
@@ -35,12 +36,22 @@ def _int16_mono(wf):
     return np.clip(samples, -(2**15), 2**15 - 1).astype("int16")
 
 
+def _read_sound_file(file_bytes):
+    with sf.SoundFile(BytesIO(file_bytes)) as f:
+        n_samples = f.frames * f.channels
+        if not 0 < n_samples <= MAX_UPLOADED_SAMPLES:
+            raise ValueError(
+                f"The sound file has {n_samples} samples (over all channels): "
+                f"it should have at least 1, and at most {MAX_UPLOADED_SAMPLES}"
+            )
+        return _int16_mono(f.read(always_2d=True)), f.samplerate
+
+
 def wf_and_sr_from(wf):
     """The waveform of ``wf``, and its sample rate if ``wf`` says what it is (else None)."""
     wf_type = type_of_wf(wf)
     if wf_type == "wav_file_bytes":
-        samples, sr = sf.read(BytesIO(base64.b64decode(wf)), always_2d=True)
-        return _int16_mono(samples), sr
+        return _read_sound_file(base64.b64decode(wf))
     elif wf_type == "sref":
         raise NotImplementedError("Not implemented sref wf_from yet.")
     else:

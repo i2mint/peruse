@@ -280,7 +280,7 @@ class TaggedWaveformAnalysis(object):
         fit() and transform() methods. If None, a new ``LDA(n_components=11)``. An LDA
         needs more distinct tags than components (the default needs at least 12).
         After a fit without tags this attribute is a ``PCA(n_components=11)``; the
-        next fit with tags takes the given model again.
+        next fit with tags takes the previous model (given or default) again.
     sr : int, default=44100
         Sample rate in Hz.
     tile_size_frm : int, default=2048
@@ -495,6 +495,9 @@ class TaggedWaveformAnalysis(object):
             self.tag_count_for_snip = {
                 snip: dict(counts) for snip, counts in self.tag_count_for_snip.items()
             }
+
+        else:
+            self.__dict__.pop("classes_", None)
 
         # reinitialize (in case there was a fit before)
         self.snips = None

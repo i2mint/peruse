@@ -51,10 +51,19 @@ def test_uploaded_channels_are_averaged():
     np.testing.assert_allclose(wf, INT16_WF / 2, atol=0.5)
 
 
-def test_a_string_is_uploaded_sound_or_nothing():
-    with pytest.raises(ValueError):
-        type_of_wf(__file__[-20:])
+def test_a_string_is_uploaded_sound():
     assert type_of_wf("A" * 1000) == "wav_file_bytes"
+    with pytest.raises(ValueError):
+        type_of_wf("too short")
+
+
+def test_the_number_of_uploaded_samples_is_checked(monkeypatch):
+    with pytest.raises(ValueError, match="has 0 samples"):
+        wf_from(_uploaded(INT16_WF[:0], SR) + 200 * "A")
+    monkeypatch.setattr("peruse._wf_input.MAX_UPLOADED_SAMPLES", len(INT16_WF))
+    assert len(wf_from(_uploaded(INT16_WF, SR))) == len(INT16_WF)
+    with pytest.raises(ValueError, match="at most"):
+        wf_from(_uploaded(np.stack([INT16_WF, INT16_WF], axis=1), SR))
 
 
 @pytest.mark.parametrize("module", ["slang_lite_ws", "slang_lite_py2http_ws"])
@@ -64,3 +73,5 @@ def test_the_service_takes_the_sample_rate_of_the_sound(module):
     result = twa.fit(_uploaded(INT16_WF, 16000))
     assert result["sr"] == 16000 == twa.convert_time.sr
     assert len(result["snips"]) == 12
+    # samples have the rate that was given
+    assert twa.fit(INT16_WF)["sr"] == 44100 == twa.convert_time.sr
