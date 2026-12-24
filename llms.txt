@@ -1,0 +1,24 @@
+# peruse
+
+> Explore a waveform with slang
+
+## Pages
+
+- [peruse](index.html.md): Explore a waveform with slang
+- [API reference](api.html.md): | peruse | Explore a waveform with slang: tag, cluster and compare its snips. |
+- [peruse](_autosummary/peruse.html.md): Explore a waveform with slang: tag, cluster and compare its snips.
+- [peruse.doc_simil](_autosummary/peruse.doc_simil.html.md): Similarity between waveforms seen as documents of snips (tf-idf vectors and their distances).
+- [peruse.event_offsets](_autosummary/peruse.event_offsets.html.md): Ground truth for measuring event-offset chunkers: synthetic data, a fuzzy metric, a slow reference (...
+- [peruse.single_wf_snip_analysis](_autosummary/peruse.single_wf_snip_analysis.html.md): Explore waveforms using “snips” - discrete symbols representing audio patterns.
+- [peruse.slang_lite_py2http_ws](_autosummary/peruse.slang_lite_py2http_ws.html.md): Webservice for single_wf_snip_analysis (Explore a single waveform with slang)
+- [peruse.slang_lite_ws](_autosummary/peruse.slang_lite_ws.html.md): Webservice for single_wf_snip_analysis (Explore a single waveform with slang)
+- [peruse.util](_autosummary/peruse.util.html.md): Signal helpers shared by the package: spectra, padding, plotting and a few functional tools.
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 02:01 UTC from commit 4d045d8 on branch master, for perus...
+
+## Optional
+
+- [peruse.md](peruse.md): Complete documentation in a single file.
+
+## Build
+
+- [build_info.json](build_info.json): build provenance (commit, version, tool versions, whether the docs match the package)

@@ -1,0 +1,18 @@
+﻿peruse
+======
+
+.. automodule:: peruse
+
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   doc_simil
+   event_offsets
+   single_wf_snip_analysis
+   slang_lite_py2http_ws
+   slang_lite_ws
+   util

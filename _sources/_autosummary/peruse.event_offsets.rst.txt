@@ -1,0 +1,22 @@
+peruse.event\_offsets
+=====================
+
+.. automodule:: peruse.event_offsets
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_TOLERANCE
+      DFLT_THRESHOLD
+      OffsetDetector
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      match_offsets
+      synth_events
+      xcorr_offsets
+   

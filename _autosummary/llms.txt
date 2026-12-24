@@ -1,0 +1,17 @@
+# peruse
+
+> Explore a waveform with slang
+
+## Pages in this subsection
+
+- [peruse](peruse.html.md): Explore a waveform with slang: tag, cluster and compare its snips.
+- [peruse.doc_simil](peruse.doc_simil.html.md): Similarity between waveforms seen as documents of snips (tf-idf vectors and their distances).
+- [peruse.event_offsets](peruse.event_offsets.html.md): Ground truth for measuring event-offset chunkers: synthetic data, a fuzzy metric, a slow reference (...
+- [peruse.single_wf_snip_analysis](peruse.single_wf_snip_analysis.html.md): Explore waveforms using “snips” - discrete symbols representing audio patterns.
+- [peruse.slang_lite_py2http_ws](peruse.slang_lite_py2http_ws.html.md): Webservice for single_wf_snip_analysis (Explore a single waveform with slang)
+- [peruse.slang_lite_ws](peruse.slang_lite_ws.html.md): Webservice for single_wf_snip_analysis (Explore a single waveform with slang)
+- [peruse.util](peruse.util.html.md): Signal helpers shared by the package: spectra, padding, plotting and a few functional tools.
+
+## Optional
+
+- [Top-level llms.txt](../llms.txt): Complete documentation index.

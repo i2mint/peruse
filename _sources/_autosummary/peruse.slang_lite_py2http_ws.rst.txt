@@ -1,0 +1,25 @@
+peruse.slang\_lite\_py2http\_ws
+===============================
+
+.. automodule:: peruse.slang_lite_py2http_ws
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      array_input_mapper
+      array_or_str
+      ensure_array
+      input_mapper
+      to_jdict
+      type_of_wf
+      wf_from
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      NpEncoder
+      TaggedWaveformAnalysisForWS
+   

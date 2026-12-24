@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "built_at": "2026-12-24T02:01:26Z",
+  "package": {
+    "name": "peruse",
+    "version": "0.0.13",
+    "display_name": "peruse",
+    "source": "pyproject.toml"
+  },
+  "git": {
+    "available": true,
+    "commit": "4d045d872b387ea67f3c354c0713fea604c98783",
+    "short_commit": "4d045d8",
+    "branch": "master",
+    "tags": [],
+    "dirty": false,
+    "remote_url": "https://github.com/i2mint/peruse",
+    "commit_url": "https://github.com/i2mint/peruse/commit/4d045d872b387ea67f3c354c0713fea604c98783",
+    "error": null
+  },
+  "ci": {
+    "provider": "github",
+    "repository": "i2mint/peruse",
+    "sha": "4d045d872b387ea67f3c354c0713fea604c98783",
+    "sha_in_history": true,
+    "ref": "refs/heads/master",
+    "ref_name": "master",
+    "run_id": "51487285727",
+    "run_url": "https://github.com/i2mint/peruse/actions/runs/51487285727",
+    "server_url": "https://github.com"
+  },
+  "tools": {
+    "epythet": "0.2.32",
+    "sphinx": "9.1.1",
+    "docutils": "0.22.4",
+    "python": "3.12.16"
+  },
+  "config": {
+    "theme": "auto",
+    "html_theme": "sphinxawesome_theme",
+    "accent": "#006d62",
+    "mode": "auto",
+    "api_generator": "autosummary",
+    "ignore": [
+      "tests/",
+      "scrap/",
+      "examples/"
+    ],
+    "agent_outputs": true,
+    "aggregates": [
+      "md"
+    ],
+    "ai_artifacts": true,
+    "provenance": true,
+    "docs_dir": "docsrc"
+  },
+  "site": {
+    "modules_documented": 7,
+    "objects_documented": 38
+  },
+  "pypi": {
+    "checked": true,
+    "latest": "0.0.14",
+    "relation": "behind",
+    "error": null
+  },
+  "reproduce": "git clone https://github.com/i2mint/peruse && cd peruse\ngit checkout 4d045d872b387ea67f3c354c0713fea604c98783\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "warnings": [],
+  "alignment": {
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.13) is behind the latest release on PyPI (0.0.14): `pip install peruse` gives newer code than these docs describe."
+    ]
+  }
+}

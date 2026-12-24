@@ -1,0 +1,23 @@
+peruse.slang\_lite\_ws
+======================
+
+.. automodule:: peruse.slang_lite_ws
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      array_or_str
+      ensure_array
+      to_jdict
+      type_of_wf
+      wf_from
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      NpEncoder
+      TaggedWaveformAnalysisForWS
+   

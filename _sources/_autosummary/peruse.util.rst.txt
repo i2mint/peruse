@@ -1,0 +1,17 @@
+peruse.util
+===========
+
+.. automodule:: peruse.util
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      lazyprop
+      named_partial
+      pad_to_align
+      pplot
+      stft
+      strongest_frequency_chk_size
+   

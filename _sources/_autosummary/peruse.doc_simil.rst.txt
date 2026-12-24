@@ -1,0 +1,15 @@
+peruse.doc\_simil
+=================
+
+.. automodule:: peruse.doc_simil
+
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      DocSimilScorer
+      SnipDocSimilScorer
+      SnipSeqStore
+      Utils
+   

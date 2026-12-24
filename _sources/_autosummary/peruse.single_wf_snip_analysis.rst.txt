@@ -1,0 +1,31 @@
+peruse.single\_wf\_snip\_analysis
+=================================
+
+.. automodule:: peruse.single_wf_snip_analysis
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      abs_stft
+      annots_type
+      count_to_prob
+      knn_dict_from_dist_mat
+      knn_dict_from_pts
+      log_spectr
+      normalized_cityblock_dist_mat
+      running_mean
+      segment_tag_it_from_tag_segments_dict
+      segment_tag_item_type
+      spectr
+      tag_segments_dict_from_tag_segment_list
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      ChkUnitConverter
+      TaggedWaveformAnalysis
+      TaggedWaveformAnalysisExtended
+   
