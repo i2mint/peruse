@@ -13,7 +13,9 @@ DFLT_AMPLITUDE_FUNC = np.abs
 DFLT_WF_TO_SPECTRUM = Line(np.fft.rfft, abs)
 
 
-def strongest_frequency_chk_size(wf, sr: int, wf_to_spectrum: Callable = DFLT_WF_TO_SPECTRUM):
+def strongest_frequency_chk_size(
+    wf, sr: int, wf_to_spectrum: Callable = DFLT_WF_TO_SPECTRUM
+):
     """Returns the chunk size that has the most energy in a fft transform.
     Meant to be used as an estimate of the pattern size in cases where size=step
 
@@ -37,12 +39,12 @@ def named_partial(name, func, *args, **kwargs):
 
 # TODO: Make equivalent using fft.rfft instead of fft.fft (which we don't need)
 def stft(y, n_fft=2048, hop_length=None, win_func=DFLT_WIN_FUNC):
-    '''
+    """
     :param y: Mx0 audio
     :param n_fft: window size
     :param hop_length: hop size
     :return: S - DxN stft matrix
-    '''
+    """
 
     if hop_length is None:
         hop_length = n_fft
@@ -55,14 +57,14 @@ def stft(y, n_fft=2048, hop_length=None, win_func=DFLT_WIN_FUNC):
     # calculate STFT
     M = len(y)
     N = int(ceil(1.0 * (M - n_fft) / hop_length) + 1)  # no. windows
-    S = zeros((n_fft, N), dtype='complex')
+    S = zeros((n_fft, N), dtype="complex")
     for f in range(N - 1):
-        S[:, f] = y[f * hop_length:n_fft + f * hop_length] * win
-    x_end = y[(N - 1) * hop_length:]
-    S[:len(x_end), N - 1] = x_end
+        S[:, f] = y[f * hop_length : n_fft + f * hop_length] * win
+    x_end = y[(N - 1) * hop_length :]
+    S[: len(x_end), N - 1] = x_end
     S[:, N - 1] *= win
     S = fft.fft(S, axis=0)
-    S = S[:n_fft // 2 + 1, :]
+    S = S[: n_fft // 2 + 1, :]
 
     return S
 
@@ -117,7 +119,7 @@ def lazyprop(fn):
     generating "a"
     [0, 1, 2, 3, 4]
     """
-    attr_name = '_lazy_' + fn.__name__
+    attr_name = "_lazy_" + fn.__name__
 
     @property
     def _lazyprop(self):

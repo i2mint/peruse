@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
+
 # from sklearn.base import BaseEstimator
 from scipy.spatial.distance import cdist
 
@@ -35,7 +36,10 @@ class DocSimilScorer:
     >>> assert np.isclose(simil_scores,
     ...                   np.array([0., 0.1967998, 0.29289322])).all()
     """
-    vectorizer: TfidfVectorizer = TfidfVectorizer(token_pattern=None, tokenizer=list, preprocessor=snips_to_str)
+
+    vectorizer: TfidfVectorizer = TfidfVectorizer(
+        token_pattern=None, tokenizer=list, preprocessor=snips_to_str
+    )
     u = _u
 
     def fit_vectorizer(self, docs):
@@ -53,7 +57,7 @@ class DocSimilScorer:
 
         def peruse_docs(peruse_docs):
             peruse_vects = self.docs_to_vect(peruse_docs).toarray()
-            doc_sims = cdist(query_vects, peruse_vects, metric='cosine')
+            doc_sims = cdist(query_vects, peruse_vects, metric="cosine")
             return dist_aggreg(doc_sims)
 
         return peruse_docs
@@ -64,12 +68,15 @@ from slang import FittableSnipper, Snipper
 
 # SnipDocSimilScorer = DocSimilScorer
 
+
 @dataclass
 class SnipDocSimilScorer(DocSimilScorer):
-    """
-    """
+    """ """
+
     snipper: Snipper = FittableSnipper()
-    vectorizer: TfidfVectorizer = TfidfVectorizer(token_pattern=None, tokenizer=list, preprocessor=snips_to_str)
+    vectorizer: TfidfVectorizer = TfidfVectorizer(
+        token_pattern=None, tokenizer=list, preprocessor=snips_to_str
+    )
 
     def wfs_to_docs(self, wfs):
         return map(list, map(self.snipper.wf_to_snips, wfs))
@@ -115,7 +122,7 @@ class SnipSeqStore(KvReader):
     def __getitem__(self, k):
         #         return self.snips[k:(k + self.doc_size)]
         #         return ' '.join(dflt_snips_to_str(self.snips[k:(k + self.doc_size)]))
-        return ''.join(dflt_snips_to_str(self.snips[k:(k + self.doc_size)]))
+        return "".join(dflt_snips_to_str(self.snips[k : (k + self.doc_size)]))
 
     def __len__(self):
         return len(self.snips)

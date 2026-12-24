@@ -26,7 +26,14 @@ from collections.abc import Callable, Sequence
 
 import numpy as np
 
-__all__ = ["DFLT_TOLERANCE", "DFLT_THRESHOLD", "OffsetDetector", "match_offsets", "synth_events", "xcorr_offsets"]
+__all__ = [
+    "DFLT_TOLERANCE",
+    "DFLT_THRESHOLD",
+    "OffsetDetector",
+    "match_offsets",
+    "synth_events",
+    "xcorr_offsets",
+]
 
 #: How far (in samples) a found offset may be from a true one and still count (about one hop).
 DFLT_TOLERANCE = 2
@@ -37,11 +44,17 @@ DFLT_THRESHOLD = 0.8
 OffsetDetector = Callable[[np.ndarray], Sequence[int]]
 
 #: A short tone burst: distinctive under noise, and not constant (a constant has no correlation coefficient).
-_DFLT_TEMPLATE = tuple(np.round(3.0 * np.sin(np.linspace(0, 3 * np.pi, 24)) * np.hanning(24), 6))
+_DFLT_TEMPLATE = tuple(
+    np.round(3.0 * np.sin(np.linspace(0, 3 * np.pi, 24)) * np.hanning(24), 6)
+)
 
 
 def synth_events(
-    n: int, offsets: Sequence[int], *, template: Sequence[float] = _DFLT_TEMPLATE, noise: float = 0.1,
+    n: int,
+    offsets: Sequence[int],
+    *,
+    template: Sequence[float] = _DFLT_TEMPLATE,
+    noise: float = 0.1,
     seed: int = 0,
 ) -> tuple[np.ndarray, list[int]]:
     """A noise floor of ``n`` samples with ``template`` added at each of ``offsets``; ``(waveform, offsets)``.
@@ -63,16 +76,23 @@ def synth_events(
     previous_end = 0
     for offset in sorted(offsets):
         if offset < 0 or offset + len(template) > n:
-            raise ValueError(f"event at {offset} (length {len(template)}) runs past the end of {n} samples")
+            raise ValueError(
+                f"event at {offset} (length {len(template)}) runs past the end of {n} samples"
+            )
         if offset < previous_end:
-            raise ValueError(f"event at {offset} overlaps the one before it (which ends at {previous_end})")
-        wf[offset:offset + len(template)] += template
+            raise ValueError(
+                f"event at {offset} overlaps the one before it (which ends at {previous_end})"
+            )
+        wf[offset : offset + len(template)] += template
         previous_end = offset + len(template)
     return wf, sorted(offsets)
 
 
 def match_offsets(
-    truth: Sequence[int], found: Sequence[int], *, tolerance: int = DFLT_TOLERANCE,
+    truth: Sequence[int],
+    found: Sequence[int],
+    *,
+    tolerance: int = DFLT_TOLERANCE,
 ) -> dict[str, float]:
     """Score ``found`` offsets against ``truth``, tolerating ``tolerance`` samples of fuzziness.
 
@@ -104,12 +124,22 @@ def match_offsets(
     precision = tp / (tp + fp) if tp + fp else 1.0 if not t else 0.0
     recall = tp / (tp + fn) if tp + fn else 1.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-    return {"tp": tp, "fp": fp, "fn": fn, "precision": precision, "recall": recall, "f1": f1,
-            "mean_abs_error": float(np.mean(errors)) if errors else float("nan")}
+    return {
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "mean_abs_error": float(np.mean(errors)) if errors else float("nan"),
+    }
 
 
 def xcorr_offsets(
-    wf: Sequence[float], template: Sequence[float], *, threshold: float = DFLT_THRESHOLD,
+    wf: Sequence[float],
+    template: Sequence[float],
+    *,
+    threshold: float = DFLT_THRESHOLD,
     min_distance: int | None = None,
 ) -> list[int]:
     """Offsets where ``template`` occurs in ``wf``: normalised cross-correlation, then non-maximum suppression.
@@ -127,12 +157,14 @@ def xcorr_offsets(
         return []
     min_distance = m if min_distance is None else min_distance
     centred = template - template.mean()
-    norm = np.sqrt((centred ** 2).sum())
+    norm = np.sqrt((centred**2).sum())
     windows = np.lib.stride_tricks.sliding_window_view(wf, m)
     window_centred = windows - windows.mean(axis=1, keepdims=True)
-    denominator = np.sqrt((window_centred ** 2).sum(axis=1)) * norm
+    denominator = np.sqrt((window_centred**2).sum(axis=1)) * norm
     with np.errstate(divide="ignore", invalid="ignore"):
-        scores = np.where(denominator > 0, (window_centred @ centred) / denominator, 0.0)
+        scores = np.where(
+            denominator > 0, (window_centred @ centred) / denominator, 0.0
+        )
     chosen: list[int] = []
     for position in np.argsort(-scores, kind="stable"):
         if scores[position] < threshold:

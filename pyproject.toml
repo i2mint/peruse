@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "peruse"
-version = "0.0.13"
+version = "0.0.14"
 description = "Explore a waveform with slang"
 readme = "README.md"
 requires-python = ">=3.10"

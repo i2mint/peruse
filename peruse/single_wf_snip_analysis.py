@@ -58,7 +58,12 @@ from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis as LDA
 from sklearn.cluster import KMeans
 
-from linkup.base import map_op_val, key_aligned_val_op_with_forced_defaults, key_aligned_val_op, OperableMapping
+from linkup.base import (
+    map_op_val,
+    key_aligned_val_op_with_forced_defaults,
+    key_aligned_val_op,
+    OperableMapping,
+)
 
 from peruse.util import stft, lazyprop
 
@@ -73,43 +78,60 @@ DictWithOps = OperableMapping
 # NOTE: (more or less) copied from oto.trans.conversion to keep module independent
 # TODO: Use py2store/utils/affine_conversion.py instead
 class ChkUnitConverter:
-    def __init__(self, sr=DFLT_SR,
-                 buf_size_frm=DFLT_TILE_SIZE,
-                 chk_size_frm=DFLT_CHK_SIZE,
-                 rounding_ndigits=6):
+    def __init__(
+        self,
+        sr=DFLT_SR,
+        buf_size_frm=DFLT_TILE_SIZE,
+        chk_size_frm=DFLT_CHK_SIZE,
+        rounding_ndigits=6,
+    ):
         self.sr = sr
         self.buf_size_frm = buf_size_frm
         self.chk_size_frm = chk_size_frm
         self.rounding_ndigits = rounding_ndigits
 
     def __call__(self, val, val_unit, target_unit):
-        if target_unit == 'frm':
-            if val_unit == 'buf':
+        if target_unit == "frm":
+            if val_unit == "buf":
                 return int(val * self.buf_size_frm)
-            elif val_unit == 's':
+            elif val_unit == "s":
                 return int(val * self.sr)
-            elif val_unit == 'chk':
+            elif val_unit == "chk":
                 return int(val * self.chk_size_frm)
-        elif target_unit == 'buf':
-            if val_unit == 'frm':
+        elif target_unit == "buf":
+            if val_unit == "frm":
                 return int(val / self.buf_size_frm)
-            elif val_unit == 'chk':
-                return round((val / self.buf_size_frm) * self.chk_size_frm, ndigits=self.rounding_ndigits)
-        elif target_unit == 'chk':
-            if val_unit == 's':
-                return round(val * self.sr / self.chk_size_frm, ndigits=self.rounding_ndigits)
-            elif val_unit == 'buf':
-                return round((val * self.buf_size_frm) / self.chk_size_frm, ndigits=self.rounding_ndigits)
-            elif val_unit == 'frm':
+            elif val_unit == "chk":
+                return round(
+                    (val / self.buf_size_frm) * self.chk_size_frm,
+                    ndigits=self.rounding_ndigits,
+                )
+        elif target_unit == "chk":
+            if val_unit == "s":
+                return round(
+                    val * self.sr / self.chk_size_frm, ndigits=self.rounding_ndigits
+                )
+            elif val_unit == "buf":
+                return round(
+                    (val * self.buf_size_frm) / self.chk_size_frm,
+                    ndigits=self.rounding_ndigits,
+                )
+            elif val_unit == "frm":
                 return round(val / self.chk_size_frm, ndigits=self.rounding_ndigits)
-        elif target_unit == 's':
-            if val_unit == 'frm':
+        elif target_unit == "s":
+            if val_unit == "frm":
                 return round(val / self.sr, ndigits=self.rounding_ndigits)
-            elif val_unit == 'buf':
-                return round(val * self.buf_size_frm / self.sr, ndigits=self.rounding_ndigits)
-            elif val_unit == 'chk':
-                return round(val * self.chk_size_frm / self.sr, ndigits=self.rounding_ndigits)
-        raise ValueError(f"I didn't have a way to convert {val_unit} unit into {target_unit} unit.")
+            elif val_unit == "buf":
+                return round(
+                    val * self.buf_size_frm / self.sr, ndigits=self.rounding_ndigits
+                )
+            elif val_unit == "chk":
+                return round(
+                    val * self.chk_size_frm / self.sr, ndigits=self.rounding_ndigits
+                )
+        raise ValueError(
+            f"I didn't have a way to convert {val_unit} unit into {target_unit} unit."
+        )
 
 
 def abs_stft(wf, tile_size=DFLT_TILE_SIZE, tile_step=None):
@@ -135,32 +157,37 @@ def annots_type(annots):
         for k, v in annots.items():
             break
         if isinstance(k, str):
-            if hasattr(v, '__len__') and len(v) > 0 and hasattr(v[0], '__len__') and len(v[0]) == 2:
-                return 'tag_segments'
+            if (
+                hasattr(v, "__len__")
+                and len(v) > 0
+                and hasattr(v[0], "__len__")
+                and len(v[0]) == 2
+            ):
+                return "tag_segments"
     else:
         item = annots[0]
         item_type = segment_tag_item_type(item)
-        return item_type + '_list'
+        return item_type + "_list"
     raise ValueError("Can't recognize this type of annotation")
 
 
 def segment_tag_item_type(item):
-    if isinstance(item, dict) and 'tag' in item:
-        if 'bt' in item and 'tt' in item:
-            return 'bt_tt_tag_dict'
-        elif 'segment' in item and len(item['segment']) == 2:
-            return 'segment_tag_dict'
+    if isinstance(item, dict) and "tag" in item:
+        if "bt" in item and "tt" in item:
+            return "bt_tt_tag_dict"
+        elif "segment" in item and len(item["segment"]) == 2:
+            return "segment_tag_dict"
     elif len(item) == 3:
         if isinstance(item[0], str):
             # will not catch the case where tag is numerical (in that case we need to input the standard format!)
-            return 'tag_bt_tt_tuple'
+            return "tag_bt_tt_tuple"
         else:
-            return 'bt_tt_tag_tuple'  # the standard
+            return "bt_tt_tag_tuple"  # the standard
     elif len(item) == 2:
-        if hasattr(item[0], '__len__') and len(item[0]) == 2:
-            return 'segment_tag_tuple'
-        elif hasattr(item[1], '__len__') and len(item[1]) == 2:
-            return 'tag_segment_tuple'
+        if hasattr(item[0], "__len__") and len(item[0]) == 2:
+            return "segment_tag_tuple"
+        elif hasattr(item[1], "__len__") and len(item[1]) == 2:
+            return "tag_segment_tuple"
         else:
             raise TypeError("Can't recognize this time of annotation")
     else:
@@ -169,17 +196,17 @@ def segment_tag_item_type(item):
 
 def tag_segments_dict_from_tag_segment_list(tag_segment_list):
     type_of_segment_tag = segment_tag_item_type(tag_segment_list[0])
-    if type_of_segment_tag == 'segment_tag_tuple':
+    if type_of_segment_tag == "segment_tag_tuple":
         it = tag_segment_list
-    elif type_of_segment_tag == 'bt_tt_tag_dict':
-        it = (((x['bt'], x['tt']), x['tag']) for x in tag_segment_list)
-    elif type_of_segment_tag == 'segment_tag_dict':
-        it = ((x['segment'], x['tag']) for x in tag_segment_list)
-    elif type_of_segment_tag == 'bt_tt_tag_tuple':
+    elif type_of_segment_tag == "bt_tt_tag_dict":
+        it = (((x["bt"], x["tt"]), x["tag"]) for x in tag_segment_list)
+    elif type_of_segment_tag == "segment_tag_dict":
+        it = ((x["segment"], x["tag"]) for x in tag_segment_list)
+    elif type_of_segment_tag == "bt_tt_tag_tuple":
         it = (((x[0], x[1]), x[2]) for x in tag_segment_list)
-    elif type_of_segment_tag == 'tag_bt_tt_tuple':
+    elif type_of_segment_tag == "tag_bt_tt_tuple":
         it = (((x[1], x[2]), x[0]) for x in tag_segment_list)
-    elif type_of_segment_tag == 'tag_segment_tuple':
+    elif type_of_segment_tag == "tag_segment_tuple":
         it = ((x[1], x[0]) for x in tag_segment_list)
     else:
         raise TypeError("Can't recognize this type of tag_segment_list")
@@ -291,16 +318,17 @@ class TaggedWaveformAnalysis(object):
     See the module docstring for runnable unsupervised and supervised examples.
     """
 
-    def __init__(self,
-                 fv_tiles_model=LDA(n_components=11),
-                 sr=DFLT_SR,
-                 tile_size_frm=DFLT_TILE_SIZE,
-                 chk_size_frm=DFLT_CHK_SIZE,
-                 n_snips=None,
-                 prior_count=1,
-                 knn_dict_perc=15,
-                 tile_step_frm=None
-                 ):
+    def __init__(
+        self,
+        fv_tiles_model=LDA(n_components=11),
+        sr=DFLT_SR,
+        tile_size_frm=DFLT_TILE_SIZE,
+        chk_size_frm=DFLT_CHK_SIZE,
+        n_snips=None,
+        prior_count=1,
+        knn_dict_perc=15,
+        tile_step_frm=None,
+    ):
         self.fv_tiles_model = fv_tiles_model
         self.sr = sr
         self.tile_size_frm = tile_size_frm
@@ -313,9 +341,9 @@ class TaggedWaveformAnalysis(object):
         self.snips_of_fvs = None
         self.prior_count = prior_count
         self.tag_set = None
-        self.convert_time = ChkUnitConverter(sr=self.sr,
-                                             buf_size_frm=self.tile_step_frm,
-                                             chk_size_frm=self.chk_size_frm)
+        self.convert_time = ChkUnitConverter(
+            sr=self.sr, buf_size_frm=self.tile_step_frm, chk_size_frm=self.chk_size_frm
+        )
         self.snips = None
         self.knn_dict_perc = knn_dict_perc
         self.knn_dict = None
@@ -341,12 +369,16 @@ class TaggedWaveformAnalysis(object):
 
         See the module docstring for examples.
         """
-        tiles, tags = self.log_spectr_tiles_and_tags_from_tag_segment_annots(wf, annots_for_tag)
+        tiles, tags = self.log_spectr_tiles_and_tags_from_tag_segment_annots(
+            wf, annots_for_tag
+        )
         self.fit_fv_tiles_model(tiles, tags)
         fvs = self.fv_tiles_model.transform(tiles)
         self.fit_snip_model(fvs, tags, n_snips=n_snips)
         self.snips = self.snips_of_wf(wf)
-        self.knn_dict = knn_dict_from_pts(self.fvs_to_snips.cluster_centers_, p=self.knn_dict_perc)
+        self.knn_dict = knn_dict_from_pts(
+            self.fvs_to_snips.cluster_centers_, p=self.knn_dict_perc
+        )
         return self
 
     def fit_from_tag_wf_iter(self, tag_wf_iter, n_snips=None):
@@ -355,7 +387,9 @@ class TaggedWaveformAnalysis(object):
         fvs = self.fv_tiles_model.transform(tiles)
         self.fit_snip_model(fvs, tags, n_snips=n_snips)
         self.snips = ravel(list(map(self.snips_of_wf, tiles)))
-        self.knn_dict = knn_dict_from_pts(self.fvs_to_snips.cluster_centers_, p=self.knn_dict_perc)
+        self.knn_dict = knn_dict_from_pts(
+            self.fvs_to_snips.cluster_centers_, p=self.knn_dict_perc
+        )
         return self
 
     def get_wf_for_bt_tt(self, wf, bt, tt):
@@ -372,16 +406,17 @@ class TaggedWaveformAnalysis(object):
         return wf[bf:tf]
 
     def tiles_of_wf(self, wf):
-        return log_spectr(wf, tile_size=self.tile_size_frm, tile_step=self.tile_step_frm)
+        return log_spectr(
+            wf, tile_size=self.tile_size_frm, tile_step=self.tile_step_frm
+        )
 
     def log_spectr_tiles_and_y_from_wf(self, wf, tag):
         log_spectr_mat = self.tiles_of_wf(wf)
         return log_spectr_mat, [tag] * len(log_spectr_mat)
 
-    def log_spectr_tiles_and_tags_from_tag_segment_annots(self,
-                                                          wf,
-                                                          tag_segments_dict=None
-                                                          ):
+    def log_spectr_tiles_and_tags_from_tag_segment_annots(
+        self, wf, tag_segments_dict=None
+    ):
         log_spectr_tiles = list()
 
         if tag_segments_dict is not None:
@@ -390,7 +425,9 @@ class TaggedWaveformAnalysis(object):
             for tag, segments in tag_segments_dict.items():
                 for bt, tt in segments:
                     tile_wf = self.get_wf_for_bt_tt(wf, bt, tt)
-                    lst_tiles, tile_tags = self.log_spectr_tiles_and_y_from_wf(tile_wf, tag)
+                    lst_tiles, tile_tags = self.log_spectr_tiles_and_y_from_wf(
+                        tile_wf, tag
+                    )
                     log_spectr_tiles += list(lst_tiles)
                     tags += list(tile_tags)
 
@@ -435,14 +472,16 @@ class TaggedWaveformAnalysis(object):
         snips = snips.astype(int)
 
         if tags is not None:
-            tag_list = getattr(self.fvs_to_snips, 'classes_', None)
+            tag_list = getattr(self.fvs_to_snips, "classes_", None)
             if tag_list:
                 self.classes_ = tag_list
             else:
                 self.classes_ = list(unique(tags))
             for snip, tag in zip(snips, tags):
                 self.tag_count_for_snip[snip].update([tag])
-            self.tag_count_for_snip = {snip: dict(counts) for snip, counts in self.tag_count_for_snip.items()}
+            self.tag_count_for_snip = {
+                snip: dict(counts) for snip, counts in self.tag_count_for_snip.items()
+            }
 
         self.snips = None  # reinitialize (in case there was a fit before)
 
@@ -474,14 +513,20 @@ class TaggedWaveformAnalysis(object):
         return self.snips_of_fvs(fvs)
 
     def snip_prob_from_count(self, count_of_snip):
-        return count_to_prob(count_of_snip, item_set=list(self.count_of_snip.keys()), prior_count=self.prior_count)
+        return count_to_prob(
+            count_of_snip,
+            item_set=list(self.count_of_snip.keys()),
+            prior_count=self.prior_count,
+        )
 
     @lazyprop
     def count_of_snip(self):
         if self.snips is not None:
             return dict(Counter(self.snips))
         else:
-            raise AttributeError("The object wasn't fit with sound yet (so I don't have snips to count)")
+            raise AttributeError(
+                "The object wasn't fit with sound yet (so I don't have snips to count)"
+            )
 
     @lazyprop
     def count_of_tag(self):
@@ -502,14 +547,23 @@ class TaggedWaveformAnalysis(object):
 
     @lazyprop
     def prob_of_snip(self):
-        total_count = sum(self.count_of_snip.values()) + len(self.count_of_snip) * self.prior_count
-        return {snip: (count_of_snip + self.prior_count) / float(total_count)
-                for snip, count_of_snip in self.count_of_snip.items()}
+        total_count = (
+            sum(self.count_of_snip.values())
+            + len(self.count_of_snip) * self.prior_count
+        )
+        return {
+            snip: (count_of_snip + self.prior_count) / float(total_count)
+            for snip, count_of_snip in self.count_of_snip.items()
+        }
 
     @lazyprop
     def tag_prob_for_snip(self):
-        return {snip: count_to_prob(tag_count, item_set=self.classes_, prior_count=self.prior_count)
-                for snip, tag_count in self.tag_count_for_snip.items()}
+        return {
+            snip: count_to_prob(
+                tag_count, item_set=self.classes_, prior_count=self.prior_count
+            )
+            for snip, tag_count in self.tag_count_for_snip.items()
+        }
 
     def tag_probs_for_snips(self, snips, tag=None):
         if tag is None:
@@ -530,7 +584,10 @@ class TaggedWaveformAnalysis(object):
                 # then assume condition is a list of snips, and compute the snip count of it
                 condition = Counter(condition)
                 # else assume condition is already a snip count dict
-        return DictWithOps(count_to_prob(condition, list(range(self.n_snips)))) / self.prob_of_snip
+        return (
+            DictWithOps(count_to_prob(condition, list(range(self.n_snips))))
+            / self.prob_of_snip
+        )
 
     def get_attr_jdict(self, attrs):
         if isinstance(attrs, str):
@@ -546,7 +603,9 @@ class TaggedWaveformAnalysis(object):
         return jdict
 
 
-def running_mean(it, chk_size=2, chk_step=1):  # TODO: A version of this with chk_step as well
+def running_mean(
+    it, chk_size=2, chk_step=1
+):  # TODO: A version of this with chk_step as well
     """
     Running mean (moving average) on iterator.
     Note: When input it is list-like, ut.stats.smooth.sliders version of running_mean is 4 times more efficient with
@@ -575,7 +634,6 @@ def running_mean(it, chk_size=2, chk_step=1):  # TODO: A version of this with ch
     else:
         it = iter(it)
         if chk_size > 1:
-
             c = 0
             fifo = deque([], maxlen=chk_size)
             for i, x in enumerate(it, 1):
@@ -613,7 +671,6 @@ with suppress(ModuleNotFoundError):
     import matplotlib.pylab as plt
     from hum import plot_wf  # pip install hum
 
-
     class TaggedWaveformAnalysisExtended(TaggedWaveformAnalysis):
         """Extended version of TaggedWaveformAnalysis with plotting capabilities.
 
@@ -640,13 +697,14 @@ with suppress(ModuleNotFoundError):
         >>> snips = twa.snips_of_wf(wf)  # doctest: +SKIP
         >>> twa.plot_tiles(1 / np.array([twa.prob_of_snip[s] for s in snips]))  # doctest: +SKIP
         """
+
         def plot_wf(self, x):
             plot_wf(x, self.sr)
-            plt.grid('on')
+            plt.grid("on")
 
         def plot_tiles(self, x, figsize=(16, 5), ax=None):
             plot_wf(x, self.sr / self.tile_step_frm, figsize=figsize, ax=ax)
-            plt.grid('on')
+            plt.grid("on")
 
         def plot_tag_probs_for_snips(self, snips, tag=None, smooth=None):
             t = self.tag_probs_for_snips(snips, tag)
