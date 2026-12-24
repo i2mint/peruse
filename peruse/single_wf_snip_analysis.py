@@ -52,7 +52,9 @@ import operator
 import itertools
 from collections import defaultdict, Counter, deque
 from math import sqrt
-from numpy import array, unique, log, ndarray, nan, where, empty, percentile, ravel
+from numpy import array, unique, log, ndarray, where, percentile
+
+from scipy.spatial.distance import cdist
 
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis as LDA
@@ -236,11 +238,7 @@ def count_to_prob(count_of_item, item_set, prior_count=1):
 
 
 def normalized_cityblock_dist_mat(pts):
-    n = len(pts)
-    m = nan * empty((n, n))
-    for i, v1 in enumerate(pts):
-        for j, v2 in enumerate(pts):
-            m[i, j] = sum(abs(v1 - v2))
+    m = cdist(pts, pts, metric="cityblock")
     m /= m.max()
     return m
 
@@ -277,13 +275,12 @@ class TaggedWaveformAnalysis(object):
 
     Parameters
     ----------
-    fv_tiles_model : sklearn estimator, default=LDA(n_components=11)
+    fv_tiles_model : sklearn estimator or None, default=None
         Model for dimensionality reduction, used when fitting with tags; must have
-        fit() and transform() methods. An LDA needs more distinct tags than
-        components (the default needs at least 12). Fitting without tags replaces it
-        with ``PCA(n_components=11)``. Note that the default is one shared instance
-        (a mutable default argument): pass your own when several analyses are
-        fitted with tags in the same process.
+        fit() and transform() methods. If None, a new ``LDA(n_components=11)``. An LDA
+        needs more distinct tags than components (the default needs at least 12).
+        After a fit without tags this attribute is a ``PCA(n_components=11)``; the
+        next fit with tags takes the previous model (given or default) again.
     sr : int, default=44100
         Sample rate in Hz.
     tile_size_frm : int, default=2048
@@ -292,7 +289,7 @@ class TaggedWaveformAnalysis(object):
         Chunk size in frames for processing.
     n_snips : int or None, default=None
         Number of snip clusters. If None, round(sqrt(n_tiles)), clipped to
-        [2, MAX_N_SNIPS].
+        [2, MAX_N_SNIPS], chosen again at each fit.
     prior_count : int, default=1
         Laplace smoothing parameter for probability calculations.
     knn_dict_perc : int, default=15
@@ -318,9 +315,13 @@ class TaggedWaveformAnalysis(object):
     See the module docstring for runnable unsupervised and supervised examples.
     """
 
+    _model_for_tags = None  # what a fit without tags put aside...
+    _model_without_tags = None  # ... and the PCA it put in its place
+    _chosen_n_snips = None  # the n_snips of the last fit, if fit had to choose it
+
     def __init__(
         self,
-        fv_tiles_model=LDA(n_components=11),
+        fv_tiles_model=None,
         sr=DFLT_SR,
         tile_size_frm=DFLT_TILE_SIZE,
         chk_size_frm=DFLT_CHK_SIZE,
@@ -329,6 +330,8 @@ class TaggedWaveformAnalysis(object):
         knn_dict_perc=15,
         tile_step_frm=None,
     ):
+        if fv_tiles_model is None:
+            fv_tiles_model = LDA(n_components=11)
         self.fv_tiles_model = fv_tiles_model
         self.sr = sr
         self.tile_size_frm = tile_size_frm
@@ -386,7 +389,7 @@ class TaggedWaveformAnalysis(object):
         self.fit_fv_tiles_model(tiles, tags)
         fvs = self.fv_tiles_model.transform(tiles)
         self.fit_snip_model(fvs, tags, n_snips=n_snips)
-        self.snips = ravel(list(map(self.snips_of_wf, tiles)))
+        self.snips = self.snips_of_fvs(fvs)
         self.knn_dict = knn_dict_from_pts(
             self.fvs_to_snips.cluster_centers_, p=self.knn_dict_perc
         )
@@ -448,10 +451,19 @@ class TaggedWaveformAnalysis(object):
         return array(log_spectr_tiles), array(tags)
 
     def fit_fv_tiles_model(self, tiles, tags=None):
+        is_stand_in = (
+            self._model_without_tags is not None
+            and self.fv_tiles_model is self._model_without_tags
+        )
         if tags is not None:
+            if is_stand_in:
+                self.fv_tiles_model = self._model_for_tags
             self.fv_tiles_model.fit(tiles, tags)
         else:
-            self.fv_tiles_model = PCA(n_components=11).fit(tiles)
+            if not is_stand_in:
+                self._model_for_tags = self.fv_tiles_model
+            self._model_without_tags = PCA(n_components=11).fit(tiles)
+            self.fv_tiles_model = self._model_without_tags
         return self
 
     def fv_of_tiles(self, tiles):
@@ -460,9 +472,10 @@ class TaggedWaveformAnalysis(object):
     def fit_snip_model(self, fvs, tags=None, n_snips=None):
         if n_snips is not None:
             self.n_snips = n_snips  # replace the object's n_snips parameter
-        else:
-            if self.n_snips is None:
-                self.n_snips = int(min(MAX_N_SNIPS, max(2, round(sqrt(len(fvs))))))
+            self._chosen_n_snips = None
+        elif self.n_snips is None or self.n_snips == self._chosen_n_snips:
+            self.n_snips = int(min(MAX_N_SNIPS, max(2, round(sqrt(len(fvs))))))
+            self._chosen_n_snips = self.n_snips
 
         # fit a fv_to_snips model that will give us a snip
         self.fvs_to_snips = KMeans(n_clusters=self.n_snips).fit(fvs, y=tags)
@@ -483,7 +496,13 @@ class TaggedWaveformAnalysis(object):
                 snip: dict(counts) for snip, counts in self.tag_count_for_snip.items()
             }
 
-        self.snips = None  # reinitialize (in case there was a fit before)
+        else:
+            self.__dict__.pop("classes_", None)
+
+        # reinitialize (in case there was a fit before)
+        self.snips = None
+        del self.count_of_snip, self.count_of_tag
+        del self.prob_of_snip, self.tag_prob_for_snip
 
         return self
 
