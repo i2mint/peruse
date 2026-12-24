@@ -1,3 +1,5 @@
+"""Signal helpers shared by the package: spectra, padding, plotting and a few functional tools."""
+
 from collections.abc import Callable
 from functools import partial
 import numpy as np

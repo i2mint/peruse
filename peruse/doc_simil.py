@@ -1,3 +1,5 @@
+"""Similarity between waveforms seen as documents of snips (tf-idf vectors and their distances)."""
+
 from collections.abc import Mapping, Callable
 from functools import partial
 from dataclasses import dataclass
