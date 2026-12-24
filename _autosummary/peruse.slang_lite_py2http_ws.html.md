@@ -4,14 +4,12 @@ Webservice for single_wf_snip_analysis (Explore a single waveform with slang)
 
 ### Functions
 
-| `array_input_mapper`(\*\*input_kwargs)                       |                                                       |
-|--------------------------------------------------------------|-------------------------------------------------------|
-| `array_or_str`(x)                                            |                                                       |
-| `ensure_array`(x)                                            |                                                       |
-| `input_mapper`(\*\*input_kwargs)                             |                                                       |
-| `to_jdict`(obj)                                              |                                                       |
-| `type_of_wf`(wf)                                             |                                                       |
-| [`wf_from`](#peruse.slang_lite_py2http_ws.wf_from)(wf) | Getting a waveform (int16 array) from various sources |
+| `array_input_mapper`(\*\*input_kwargs)   |    |
+|------------------------------------------|----|
+| `array_or_str`(x)                        |    |
+| `ensure_array`(x)                        |    |
+| `input_mapper`(\*\*input_kwargs)         |    |
+| `to_jdict`(obj)                          |    |
 
 ### Classes
 
@@ -44,7 +42,7 @@ def default(self, o):
     return super().default(o)
 ```
 
-### *class* peruse.slang_lite_py2http_ws.TaggedWaveformAnalysisForWS(fv_tiles_model=LinearDiscriminantAnalysis(n_components=11), sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, on_fit_return_attr=('snips', 'sr', 'chk_size_frm', 'tile_size_frm', 'n_snips', 'count_of_snip', 'tag_count_for_snip', 'knn_dict'))
+### *class* peruse.slang_lite_py2http_ws.TaggedWaveformAnalysisForWS(fv_tiles_model=None, sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, on_fit_return_attr=('snips', 'sr', 'chk_size_frm', 'tile_size_frm', 'n_snips', 'count_of_snip', 'tag_count_for_snip', 'knn_dict'))
 
 Bases: [`TaggedWaveformAnalysis`](peruse.single_wf_snip_analysis.html.md#peruse.single_wf_snip_analysis.TaggedWaveformAnalysis)
 
@@ -61,12 +59,3 @@ Fit the model on a waveform, with optional tag annotations for supervised learni
 * **Returns:**
   * **self** (*TaggedWaveformAnalysis*) – Fitted estimator.
   * *See the module docstring for examples.*
-
-### peruse.slang_lite_py2http_ws.wf_from(wf)
-
-Getting a waveform (int16 array) from various sources
-
-* **Parameters:**
-  **wf** – a waveform, a bytesarray or string of int16 bytes, etc.
-* **Returns:**
-  a waveform

@@ -11,8 +11,6 @@ peruse.slang\_lite\_ws
       array_or_str
       ensure_array
       to_jdict
-      type_of_wf
-      wf_from
    
    .. rubric:: Classes
 

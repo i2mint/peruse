@@ -89,7 +89,7 @@ an LDA with at most `n_tags - 1` components:
 | [`TaggedWaveformAnalysis`](#peruse.single_wf_snip_analysis.TaggedWaveformAnalysis)([fv_tiles_model, sr, ...]) | Analyze waveforms by converting them to discrete "snips" using unsupervised or supervised learning. |
 | [`TaggedWaveformAnalysisExtended`](#peruse.single_wf_snip_analysis.TaggedWaveformAnalysisExtended)([...])             | Extended version of TaggedWaveformAnalysis with plotting capabilities.                              |
 
-### *class* peruse.single_wf_snip_analysis.TaggedWaveformAnalysis(fv_tiles_model=LinearDiscriminantAnalysis(n_components=11), sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, tile_step_frm=None)
+### *class* peruse.single_wf_snip_analysis.TaggedWaveformAnalysis(fv_tiles_model=None, sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, tile_step_frm=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -107,17 +107,16 @@ of audio signals. This approach supports both unsupervised exploration and super
 classification when tags are provided.
 
 * **Parameters:**
-  * **fv_tiles_model** (*sklearn estimator* *,* *default=LDA* *(**n_components=11* *)*) – Model for dimensionality reduction, used when fitting with tags; must have
-    fit() and transform() methods. An LDA needs more distinct tags than
-    components (the default needs at least 12). Fitting without tags replaces it
-    with `PCA(n_components=11)`. Note that the default is one shared instance
-    (a mutable default argument): pass your own when several analyses are
-    fitted with tags in the same process.
+  * **fv_tiles_model** (*sklearn estimator* *or* *None* *,* *default=None*) – Model for dimensionality reduction, used when fitting with tags; must have
+    fit() and transform() methods. If None, a new `LDA(n_components=11)`. An LDA
+    needs more distinct tags than components (the default needs at least 12).
+    After a fit without tags this attribute is a `PCA(n_components=11)`; the
+    next fit with tags takes the previous model (given or default) again.
   * **sr** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *default=44100*) – Sample rate in Hz.
   * **tile_size_frm** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *default=2048*) – Size of each STFT window in frames.
   * **chk_size_frm** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *default=DFLT_TILE_SIZE \* 21*) – Chunk size in frames for processing.
   * **n_snips** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *or* *None* *,* *default=None*) – Number of snip clusters. If None, round(sqrt(n_tiles)), clipped to
-    [2, MAX_N_SNIPS].
+    [2, MAX_N_SNIPS], chosen again at each fit.
   * **prior_count** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *default=1*) – Laplace smoothing parameter for probability calculations.
   * **knn_dict_perc** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *default=15*) – Percentile for k-nearest neighbors calculation.
   * **tile_step_frm** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *or* *None* *,* *default=None*) – Step size between tiles in frames. If None, equals tile_size_frm (no overlap).
@@ -195,7 +194,7 @@ Convert a waveform to a sequence of snips.
   * **snips** (*ndarray*) – Array of snip indices, one for each tile in the waveform.
   * *See the module docstring for examples.*
 
-### *class* peruse.single_wf_snip_analysis.TaggedWaveformAnalysisExtended(fv_tiles_model=LinearDiscriminantAnalysis(n_components=11), sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, tile_step_frm=None)
+### *class* peruse.single_wf_snip_analysis.TaggedWaveformAnalysisExtended(fv_tiles_model=None, sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, tile_step_frm=None)
 
 Bases: [`TaggedWaveformAnalysis`](#peruse.single_wf_snip_analysis.TaggedWaveformAnalysis)
 

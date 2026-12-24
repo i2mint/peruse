@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-24T02:01:26Z",
+  "built_at": "2026-12-24T05:19:17Z",
   "package": {
     "name": "peruse",
-    "version": "0.0.13",
+    "version": "0.0.14",
     "display_name": "peruse",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "4d045d872b387ea67f3c354c0713fea604c98783",
-    "short_commit": "4d045d8",
+    "commit": "5c5dd9c5b5745dfde9a3047a0470a79357b7cdd3",
+    "short_commit": "5c5dd9c",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/peruse",
-    "commit_url": "https://github.com/i2mint/peruse/commit/4d045d872b387ea67f3c354c0713fea604c98783",
+    "commit_url": "https://github.com/i2mint/peruse/commit/5c5dd9c5b5745dfde9a3047a0470a79357b7cdd3",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/peruse",
-    "sha": "4d045d872b387ea67f3c354c0713fea604c98783",
+    "sha": "5c5dd9c5b5745dfde9a3047a0470a79357b7cdd3",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51487285727",
-    "run_url": "https://github.com/i2mint/peruse/actions/runs/51487285727",
+    "run_id": "51516243466",
+    "run_url": "https://github.com/i2mint/peruse/actions/runs/51516243466",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,20 +56,20 @@
   },
   "site": {
     "modules_documented": 7,
-    "objects_documented": 38
+    "objects_documented": 35
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.14",
+    "latest": "0.0.15",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/peruse && cd peruse\ngit checkout 4d045d872b387ea67f3c354c0713fea604c98783\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/peruse && cd peruse\ngit checkout 5c5dd9c5b5745dfde9a3047a0470a79357b7cdd3\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.13) is behind the latest release on PyPI (0.0.14): `pip install peruse` gives newer code than these docs describe."
+      "The documented version (0.0.14) is behind the latest release on PyPI (0.0.15): `pip install peruse` gives newer code than these docs describe."
     ]
   }
 }

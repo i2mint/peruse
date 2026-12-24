@@ -1,4 +1,4 @@
-> built 2026-12-24 02:01 UTC from 4d045d8 (master) · peruse 0.0.13. Details: build_info.json
+> built 2026-12-24 05:19 UTC from 5c5dd9c (master) · peruse 0.0.14. Details: build_info.json
 
 # index.html.md
 
@@ -122,13 +122,13 @@ Similarity between waveforms seen as documents of snips (tf-idf vectors and thei
 
 ### Classes
 
-| [`DocSimilScorer`](_autosummary/peruse.doc_simil.html.md#peruse.doc_simil.DocSimilScorer)([vectorizer])              |    |
-|--------------------------------------------------------------------------------------------|----|
-| [`SnipDocSimilScorer`](_autosummary/peruse.doc_simil.html.md#peruse.doc_simil.SnipDocSimilScorer)([vectorizer, snipper]) |    |
-| [`SnipSeqStore`](_autosummary/peruse.doc_simil.html.md#peruse.doc_simil.SnipSeqStore)(snips[, doc_size])           |    |
-| `Utils`()                                                                                  |    |
+| [`DocSimilScorer`](_autosummary/peruse.doc_simil.html.md#peruse.doc_simil.DocSimilScorer)([vectorizer])    |                                                                                        |
+|----------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| `SnipDocSimilScorer`([vectorizer, snipper])                                      |                                                                                        |
+| [`SnipSeqStore`](_autosummary/peruse.doc_simil.html.md#peruse.doc_simil.SnipSeqStore)(snips[, doc_size]) | The documents (windows of `doc_size` snips) of a snips sequence, by their start index. |
+| `Utils`()                                                                        |                                                                                        |
 
-### *class* peruse.doc_simil.DocSimilScorer(vectorizer=TfidfVectorizer(preprocessor=<function snips_to_str>, token_pattern=None, tokenizer=<class 'list'>))
+### *class* peruse.doc_simil.DocSimilScorer(vectorizer=<factory>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -146,13 +146,17 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 ...                   np.array([0., 0.1967998, 0.29289322])).all()
 ```
 
-### *class* peruse.doc_simil.SnipDocSimilScorer(vectorizer=TfidfVectorizer(preprocessor=<function snips_to_str>, token_pattern=None, tokenizer=<class 'list'>), snipper=<slang.snippers.FittableSnipper object>)
-
-Bases: [`DocSimilScorer`](_autosummary/peruse.doc_simil.html.md#peruse.doc_simil.DocSimilScorer)
-
 ### *class* peruse.doc_simil.SnipSeqStore(snips, doc_size=20)
 
 Bases: `KvReader`
+
+The documents (windows of `doc_size` snips) of a snips sequence, by their start index.
+
+```pycon
+>>> s = SnipSeqStore([0, 1, 2, 1], doc_size=3)
+>>> list(s), len(s)
+([0, 1], 2)
+```
 
 
 # _autosummary/peruse.event_offsets.html.md
@@ -361,7 +365,7 @@ an LDA with at most `n_tags - 1` components:
 | [`TaggedWaveformAnalysis`](_autosummary/peruse.single_wf_snip_analysis.html.md#peruse.single_wf_snip_analysis.TaggedWaveformAnalysis)([fv_tiles_model, sr, ...]) | Analyze waveforms by converting them to discrete "snips" using unsupervised or supervised learning. |
 | [`TaggedWaveformAnalysisExtended`](_autosummary/peruse.single_wf_snip_analysis.html.md#peruse.single_wf_snip_analysis.TaggedWaveformAnalysisExtended)([...])             | Extended version of TaggedWaveformAnalysis with plotting capabilities.                              |
 
-### *class* peruse.single_wf_snip_analysis.TaggedWaveformAnalysis(fv_tiles_model=LinearDiscriminantAnalysis(n_components=11), sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, tile_step_frm=None)
+### *class* peruse.single_wf_snip_analysis.TaggedWaveformAnalysis(fv_tiles_model=None, sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, tile_step_frm=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -379,17 +383,16 @@ of audio signals. This approach supports both unsupervised exploration and super
 classification when tags are provided.
 
 * **Parameters:**
-  * **fv_tiles_model** (*sklearn estimator* *,* *default=LDA* *(**n_components=11* *)*) – Model for dimensionality reduction, used when fitting with tags; must have
-    fit() and transform() methods. An LDA needs more distinct tags than
-    components (the default needs at least 12). Fitting without tags replaces it
-    with `PCA(n_components=11)`. Note that the default is one shared instance
-    (a mutable default argument): pass your own when several analyses are
-    fitted with tags in the same process.
+  * **fv_tiles_model** (*sklearn estimator* *or* *None* *,* *default=None*) – Model for dimensionality reduction, used when fitting with tags; must have
+    fit() and transform() methods. If None, a new `LDA(n_components=11)`. An LDA
+    needs more distinct tags than components (the default needs at least 12).
+    After a fit without tags this attribute is a `PCA(n_components=11)`; the
+    next fit with tags takes the previous model (given or default) again.
   * **sr** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *default=44100*) – Sample rate in Hz.
   * **tile_size_frm** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *default=2048*) – Size of each STFT window in frames.
   * **chk_size_frm** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *default=DFLT_TILE_SIZE \* 21*) – Chunk size in frames for processing.
   * **n_snips** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *or* *None* *,* *default=None*) – Number of snip clusters. If None, round(sqrt(n_tiles)), clipped to
-    [2, MAX_N_SNIPS].
+    [2, MAX_N_SNIPS], chosen again at each fit.
   * **prior_count** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *default=1*) – Laplace smoothing parameter for probability calculations.
   * **knn_dict_perc** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *default=15*) – Percentile for k-nearest neighbors calculation.
   * **tile_step_frm** ([*int*](https://docs.python.org/3/builtins/functions.html#int) *or* *None* *,* *default=None*) – Step size between tiles in frames. If None, equals tile_size_frm (no overlap).
@@ -467,7 +470,7 @@ Convert a waveform to a sequence of snips.
   * **snips** (*ndarray*) – Array of snip indices, one for each tile in the waveform.
   * *See the module docstring for examples.*
 
-### *class* peruse.single_wf_snip_analysis.TaggedWaveformAnalysisExtended(fv_tiles_model=LinearDiscriminantAnalysis(n_components=11), sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, tile_step_frm=None)
+### *class* peruse.single_wf_snip_analysis.TaggedWaveformAnalysisExtended(fv_tiles_model=None, sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, tile_step_frm=None)
 
 Bases: [`TaggedWaveformAnalysis`](_autosummary/peruse.single_wf_snip_analysis.html.md#peruse.single_wf_snip_analysis.TaggedWaveformAnalysis)
 
@@ -538,14 +541,12 @@ Webservice for single_wf_snip_analysis (Explore a single waveform with slang)
 
 ### Functions
 
-| `array_input_mapper`(\*\*input_kwargs)                       |                                                       |
-|--------------------------------------------------------------|-------------------------------------------------------|
-| `array_or_str`(x)                                            |                                                       |
-| `ensure_array`(x)                                            |                                                       |
-| `input_mapper`(\*\*input_kwargs)                             |                                                       |
-| `to_jdict`(obj)                                              |                                                       |
-| `type_of_wf`(wf)                                             |                                                       |
-| [`wf_from`](_autosummary/peruse.slang_lite_py2http_ws.html.md#peruse.slang_lite_py2http_ws.wf_from)(wf) | Getting a waveform (int16 array) from various sources |
+| `array_input_mapper`(\*\*input_kwargs)   |    |
+|------------------------------------------|----|
+| `array_or_str`(x)                        |    |
+| `ensure_array`(x)                        |    |
+| `input_mapper`(\*\*input_kwargs)         |    |
+| `to_jdict`(obj)                          |    |
 
 ### Classes
 
@@ -578,7 +579,7 @@ def default(self, o):
     return super().default(o)
 ```
 
-### *class* peruse.slang_lite_py2http_ws.TaggedWaveformAnalysisForWS(fv_tiles_model=LinearDiscriminantAnalysis(n_components=11), sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, on_fit_return_attr=('snips', 'sr', 'chk_size_frm', 'tile_size_frm', 'n_snips', 'count_of_snip', 'tag_count_for_snip', 'knn_dict'))
+### *class* peruse.slang_lite_py2http_ws.TaggedWaveformAnalysisForWS(fv_tiles_model=None, sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, on_fit_return_attr=('snips', 'sr', 'chk_size_frm', 'tile_size_frm', 'n_snips', 'count_of_snip', 'tag_count_for_snip', 'knn_dict'))
 
 Bases: [`TaggedWaveformAnalysis`](_autosummary/peruse.single_wf_snip_analysis.html.md#peruse.single_wf_snip_analysis.TaggedWaveformAnalysis)
 
@@ -596,15 +597,6 @@ Fit the model on a waveform, with optional tag annotations for supervised learni
   * **self** (*TaggedWaveformAnalysis*) – Fitted estimator.
   * *See the module docstring for examples.*
 
-### peruse.slang_lite_py2http_ws.wf_from(wf)
-
-Getting a waveform (int16 array) from various sources
-
-* **Parameters:**
-  **wf** – a waveform, a bytesarray or string of int16 bytes, etc.
-* **Returns:**
-  a waveform
-
 
 # _autosummary/peruse.slang_lite_ws.html.md
 
@@ -614,12 +606,10 @@ Webservice for single_wf_snip_analysis (Explore a single waveform with slang)
 
 ### Functions
 
-| `array_or_str`(x)                                            |                                                       |
-|--------------------------------------------------------------|-------------------------------------------------------|
-| `ensure_array`(x)                                            |                                                       |
-| `to_jdict`(obj)                                              |                                                       |
-| `type_of_wf`(wf)                                             |                                                       |
-| [`wf_from`](_autosummary/peruse.slang_lite_ws.html.md#peruse.slang_lite_ws.wf_from)(wf) | Getting a waveform (int16 array) from various sources |
+| `array_or_str`(x)   |    |
+|---------------------|----|
+| `ensure_array`(x)   |    |
+| `to_jdict`(obj)     |    |
 
 ### Classes
 
@@ -652,7 +642,7 @@ def default(self, o):
     return super().default(o)
 ```
 
-### *class* peruse.slang_lite_ws.TaggedWaveformAnalysisForWS(fv_tiles_model=LinearDiscriminantAnalysis(n_components=11), sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, on_fit_return_attr=('snips', 'sr', 'chk_size_frm', 'tile_size_frm', 'n_snips', 'count_of_snip', 'tag_count_for_snip', 'knn_dict'))
+### *class* peruse.slang_lite_ws.TaggedWaveformAnalysisForWS(fv_tiles_model=None, sr=44100, tile_size_frm=2048, chk_size_frm=43008, n_snips=None, prior_count=1, knn_dict_perc=15, on_fit_return_attr=('snips', 'sr', 'chk_size_frm', 'tile_size_frm', 'n_snips', 'count_of_snip', 'tag_count_for_snip', 'knn_dict'))
 
 Bases: [`TaggedWaveformAnalysis`](_autosummary/peruse.single_wf_snip_analysis.html.md#peruse.single_wf_snip_analysis.TaggedWaveformAnalysis)
 
@@ -669,15 +659,6 @@ Fit the model on a waveform, with optional tag annotations for supervised learni
 * **Returns:**
   * **self** (*TaggedWaveformAnalysis*) – Fitted estimator.
   * *See the module docstring for examples.*
-
-### peruse.slang_lite_ws.wf_from(wf)
-
-Getting a waveform (int16 array) from various sources
-
-* **Parameters:**
-  **wf** – a waveform, a bytesarray or string of int16 bytes, etc.
-* **Returns:**
-  a waveform
 
 
 # _autosummary/peruse.util.html.md
@@ -765,23 +746,34 @@ Function picks the frequency with the highest energy to determine the chunk size
 several near-maximums around it. Perhaps we’d get a more accurate estimate by some statistics over
 several of the top frequencies (`np.argsort(-spectr)[:n]`)?
 
+* **Parameters:**
+  * **wf** – The waveform
+  * **sr** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – The sample rate. The chunk size is a number of samples, so it doesn’t depend on it.
+  * **wf_to_spectrum** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)) – Function giving the magnitudes of the `np.fft.rfft` frequencies of `wf`
+
+```pycon
+>>> wf = np.sin(2 * np.pi * np.arange(1000) / 50)  # a pattern of 50 samples
+>>> strongest_frequency_chk_size(wf, sr=44100)
+50
+```
+
 
 # about-this-build.html.md
 
 # About this build
 
-This documentation was built on **2026-12-24 02:01 UTC** from commit 4d045d8 on branch master, for **peruse 0.0.13** (from pyproject.toml).
+This documentation was built on **2026-12-24 05:19 UTC** from commit 5c5dd9c on branch master, for **peruse 0.0.14** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.13) is behind the latest release on PyPI (0.0.14): `pip install peruse` gives newer code than these docs describe.
+- The documented version (0.0.14) is behind the latest release on PyPI (0.0.15): `pip install peruse` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4d045d872b387ea67f3c354c0713fea604c98783 |
+| Commit              | 5c5dd9c5b5745dfde9a3047a0470a79357b7cdd3 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -792,9 +784,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/peruse                                                                 |
-| Run          | 51487285727                                                                   |
+| Run          | 51516243466                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 4d045d872b387ea67f3c354c0713fea604c98783 (in the history of the built commit) |
+| Event commit | 5c5dd9c5b5745dfde9a3047a0470a79357b7cdd3 (in the history of the built commit) |
 
 ## Tools
 
@@ -819,13 +811,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.14, newer than the documented version (0.0.13).
+Latest release: 0.0.15, newer than the documented version (0.0.14).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/peruse && cd peruse
-git checkout 4d045d872b387ea67f3c354c0713fea604c98783
+git checkout 5c5dd9c5b5745dfde9a3047a0470a79357b7cdd3
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -80,3 +80,14 @@ Usage note: The function performs a fft on the whole input waveform wf.
 Function picks the frequency with the highest energy to determine the chunk size, but often there are
 several near-maximums around it. Perhaps we’d get a more accurate estimate by some statistics over
 several of the top frequencies (`np.argsort(-spectr)[:n]`)?
+
+* **Parameters:**
+  * **wf** – The waveform
+  * **sr** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – The sample rate. The chunk size is a number of samples, so it doesn’t depend on it.
+  * **wf_to_spectrum** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)) – Function giving the magnitudes of the `np.fft.rfft` frequencies of `wf`
+
+```pycon
+>>> wf = np.sin(2 * np.pi * np.arange(1000) / 50)  # a pattern of 50 samples
+>>> strongest_frequency_chk_size(wf, sr=44100)
+50
+```

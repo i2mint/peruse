@@ -13,8 +13,6 @@ peruse.slang\_lite\_py2http\_ws
       ensure_array
       input_mapper
       to_jdict
-      type_of_wf
-      wf_from
    
    .. rubric:: Classes
 

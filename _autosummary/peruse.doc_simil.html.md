@@ -4,13 +4,13 @@ Similarity between waveforms seen as documents of snips (tf-idf vectors and thei
 
 ### Classes
 
-| [`DocSimilScorer`](#peruse.doc_simil.DocSimilScorer)([vectorizer])              |    |
-|--------------------------------------------------------------------------------------------|----|
-| [`SnipDocSimilScorer`](#peruse.doc_simil.SnipDocSimilScorer)([vectorizer, snipper]) |    |
-| [`SnipSeqStore`](#peruse.doc_simil.SnipSeqStore)(snips[, doc_size])           |    |
-| `Utils`()                                                                                  |    |
+| [`DocSimilScorer`](#peruse.doc_simil.DocSimilScorer)([vectorizer])    |                                                                                        |
+|----------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| `SnipDocSimilScorer`([vectorizer, snipper])                                      |                                                                                        |
+| [`SnipSeqStore`](#peruse.doc_simil.SnipSeqStore)(snips[, doc_size]) | The documents (windows of `doc_size` snips) of a snips sequence, by their start index. |
+| `Utils`()                                                                        |                                                                                        |
 
-### *class* peruse.doc_simil.DocSimilScorer(vectorizer=TfidfVectorizer(preprocessor=<function snips_to_str>, token_pattern=None, tokenizer=<class 'list'>))
+### *class* peruse.doc_simil.DocSimilScorer(vectorizer=<factory>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -28,10 +28,14 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 ...                   np.array([0., 0.1967998, 0.29289322])).all()
 ```
 
-### *class* peruse.doc_simil.SnipDocSimilScorer(vectorizer=TfidfVectorizer(preprocessor=<function snips_to_str>, token_pattern=None, tokenizer=<class 'list'>), snipper=<slang.snippers.FittableSnipper object>)
-
-Bases: [`DocSimilScorer`](#peruse.doc_simil.DocSimilScorer)
-
 ### *class* peruse.doc_simil.SnipSeqStore(snips, doc_size=20)
 
 Bases: `KvReader`
+
+The documents (windows of `doc_size` snips) of a snips sequence, by their start index.
+
+```pycon
+>>> s = SnipSeqStore([0, 1, 2, 1], doc_size=3)
+>>> list(s), len(s)
+([0, 1], 2)
+```

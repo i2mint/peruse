@@ -1,17 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-24 02:01 UTC** from commit 4d045d8 on branch master, for **peruse 0.0.13** (from pyproject.toml).
+This documentation was built on **2026-12-24 05:19 UTC** from commit 5c5dd9c on branch master, for **peruse 0.0.14** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.13) is behind the latest release on PyPI (0.0.14): `pip install peruse` gives newer code than these docs describe.
+- The documented version (0.0.14) is behind the latest release on PyPI (0.0.15): `pip install peruse` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4d045d872b387ea67f3c354c0713fea604c98783 |
+| Commit              | 5c5dd9c5b5745dfde9a3047a0470a79357b7cdd3 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/peruse                                                                 |
-| Run          | 51487285727                                                                   |
+| Run          | 51516243466                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 4d045d872b387ea67f3c354c0713fea604c98783 (in the history of the built commit) |
+| Event commit | 5c5dd9c5b5745dfde9a3047a0470a79357b7cdd3 (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.14, newer than the documented version (0.0.13).
+Latest release: 0.0.15, newer than the documented version (0.0.14).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/peruse && cd peruse
-git checkout 4d045d872b387ea67f3c354c0713fea604c98783
+git checkout 5c5dd9c5b5745dfde9a3047a0470a79357b7cdd3
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

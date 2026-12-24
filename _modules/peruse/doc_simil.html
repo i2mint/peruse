@@ -170,131 +170,147 @@
 </span><span id="line-2">
 </span><span id="line-3"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Callable</span>
 </span><span id="line-4"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
-</span><span id="line-5"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span id="line-5"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 </span><span id="line-6">
 </span><span id="line-7"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 </span><span id="line-8"><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">TfidfVectorizer</span>
-</span><span id="line-9"><span class="c1"># from sklearn.base import BaseEstimator</span>
-</span><span id="line-10"><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.distance</span><span class="w"> </span><span class="kn">import</span> <span class="n">cdist</span>
-</span><span id="line-11">
-</span><span id="line-12"><span class="kn">from</span><span class="w"> </span><span class="nn">slang</span><span class="w"> </span><span class="kn">import</span> <span class="n">dflt_snips_to_str</span> <span class="k">as</span> <span class="n">snips_to_str</span>
-</span><span id="line-13">
+</span><span id="line-9">
+</span><span id="line-10"><span class="c1"># from sklearn.base import BaseEstimator</span>
+</span><span id="line-11"><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.distance</span><span class="w"> </span><span class="kn">import</span> <span class="n">cdist</span>
+</span><span id="line-12">
+</span><span id="line-13"><span class="kn">from</span><span class="w"> </span><span class="nn">slang</span><span class="w"> </span><span class="kn">import</span> <span class="n">dflt_snips_to_str</span> <span class="k">as</span> <span class="n">snips_to_str</span>
 </span><span id="line-14">
-</span><span id="line-15"><span class="k">class</span><span class="w"> </span><span class="nc">Utils</span><span class="p">:</span>
-</span><span id="line-16">    <span class="n">array_mean</span> <span class="o">=</span> <span class="nb">staticmethod</span><span class="p">(</span><span class="n">partial</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
-</span><span id="line-17">    <span class="n">array_min</span> <span class="o">=</span> <span class="nb">staticmethod</span><span class="p">(</span><span class="n">partial</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
-</span><span id="line-18">
+</span><span id="line-15">
+</span><span id="line-16"><span class="k">class</span><span class="w"> </span><span class="nc">Utils</span><span class="p">:</span>
+</span><span id="line-17">    <span class="n">array_mean</span> <span class="o">=</span> <span class="nb">staticmethod</span><span class="p">(</span><span class="n">partial</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+</span><span id="line-18">    <span class="n">array_min</span> <span class="o">=</span> <span class="nb">staticmethod</span><span class="p">(</span><span class="n">partial</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
 </span><span id="line-19">
-</span><span id="line-20"><span class="n">_u</span> <span class="o">=</span> <span class="n">Utils</span><span class="p">()</span>
-</span><span id="line-21">
+</span><span id="line-20">
+</span><span id="line-21"><span class="n">_u</span> <span class="o">=</span> <span class="n">Utils</span><span class="p">()</span>
 </span><span id="line-22">
+</span><span id="line-23"><span class="n">_mk_vectorizer</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span>
+</span><span id="line-24">    <span class="n">TfidfVectorizer</span><span class="p">,</span> <span class="n">token_pattern</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tokenizer</span><span class="o">=</span><span class="nb">list</span><span class="p">,</span> <span class="n">preprocessor</span><span class="o">=</span><span class="n">snips_to_str</span>
+</span><span id="line-25"><span class="p">)</span>
+</span><span id="line-26">
+</span><span id="line-27">
 <div class="viewcode-block" id="DocSimilScorer">
 <a class="viewcode-back" href="../../_autosummary/peruse.doc_simil.html#peruse.doc_simil.DocSimilScorer">[docs]</a>
-</span><span id="line-23"><span class="nd">@dataclass</span>
-</span><span id="line-24"><span class="k">class</span><span class="w"> </span><span class="nc">DocSimilScorer</span><span class="p">:</span>
-</span><span id="line-25"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-26"><span class="sd">    &gt;&gt;&gt; dss = DocSimilScorer()</span>
-</span><span id="line-27"><span class="sd">    &gt;&gt;&gt; snips_to_learn_with = [[2, 0, 1, 0], [2, 0, 2, 0]]</span>
-</span><span id="line-28"><span class="sd">    &gt;&gt;&gt; _ = dss.fit_vectorizer(snips_to_learn_with)</span>
-</span><span id="line-29"><span class="sd">    &gt;&gt;&gt;</span>
-</span><span id="line-30"><span class="sd">    &gt;&gt;&gt; vect = dss.docs_to_vect([[2, 0, 1, 0]]).toarray()</span>
-</span><span id="line-31"><span class="sd">    &gt;&gt;&gt; assert np.isclose(vect, np.array([[0.75726441, 0.53215436, 0.37863221]])).all()</span>
-</span><span id="line-32"><span class="sd">    &gt;&gt;&gt;</span>
-</span><span id="line-33"><span class="sd">    &gt;&gt;&gt; simil_scores = dss.simil_scores([[2, 0, 2, 0]],</span>
-</span><span id="line-34"><span class="sd">    ...                                 [[2, 0, 2, 0], [2, 0, 1, 0], [2, 2, 2, 2]])</span>
-</span><span id="line-35"><span class="sd">    &gt;&gt;&gt; assert np.isclose(simil_scores,</span>
-</span><span id="line-36"><span class="sd">    ...                   np.array([0., 0.1967998, 0.29289322])).all()</span>
-</span><span id="line-37"><span class="sd">    """</span>
-</span><span id="line-38">    <span class="n">vectorizer</span><span class="p">:</span> <span class="n">TfidfVectorizer</span> <span class="o">=</span> <span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">token_pattern</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tokenizer</span><span class="o">=</span><span class="nb">list</span><span class="p">,</span> <span class="n">preprocessor</span><span class="o">=</span><span class="n">snips_to_str</span><span class="p">)</span>
-</span><span id="line-39">    <span class="n">u</span> <span class="o">=</span> <span class="n">_u</span>
-</span><span id="line-40">
-</span><span id="line-41">    <span class="k">def</span><span class="w"> </span><span class="nf">fit_vectorizer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">):</span>
-</span><span id="line-42">        <span class="bp">self</span><span class="o">.</span><span class="n">vectorizer</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
-</span><span id="line-43">        <span class="k">return</span> <span class="bp">self</span>
-</span><span id="line-44">
-</span><span id="line-45">    <span class="k">def</span><span class="w"> </span><span class="nf">docs_to_vect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">):</span>
-</span><span id="line-46">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">vectorizer</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
-</span><span id="line-47">
-</span><span id="line-48">    <span class="k">def</span><span class="w"> </span><span class="nf">simil_scores</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query_docs</span><span class="p">,</span> <span class="n">peruse_docs</span><span class="p">,</span> <span class="n">dist_aggreg</span><span class="o">=</span><span class="n">u</span><span class="o">.</span><span class="n">array_min</span><span class="p">):</span>
-</span><span id="line-49">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">peruser</span><span class="p">(</span><span class="n">query_docs</span><span class="p">,</span> <span class="n">dist_aggreg</span><span class="p">)(</span><span class="n">peruse_docs</span><span class="p">)</span>
+</span><span id="line-28"><span class="nd">@dataclass</span>
+</span><span id="line-29"><span class="k">class</span><span class="w"> </span><span class="nc">DocSimilScorer</span><span class="p">:</span>
+</span><span id="line-30"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-31"><span class="sd">    &gt;&gt;&gt; dss = DocSimilScorer()</span>
+</span><span id="line-32"><span class="sd">    &gt;&gt;&gt; snips_to_learn_with = [[2, 0, 1, 0], [2, 0, 2, 0]]</span>
+</span><span id="line-33"><span class="sd">    &gt;&gt;&gt; _ = dss.fit_vectorizer(snips_to_learn_with)</span>
+</span><span id="line-34"><span class="sd">    &gt;&gt;&gt;</span>
+</span><span id="line-35"><span class="sd">    &gt;&gt;&gt; vect = dss.docs_to_vect([[2, 0, 1, 0]]).toarray()</span>
+</span><span id="line-36"><span class="sd">    &gt;&gt;&gt; assert np.isclose(vect, np.array([[0.75726441, 0.53215436, 0.37863221]])).all()</span>
+</span><span id="line-37"><span class="sd">    &gt;&gt;&gt;</span>
+</span><span id="line-38"><span class="sd">    &gt;&gt;&gt; simil_scores = dss.simil_scores([[2, 0, 2, 0]],</span>
+</span><span id="line-39"><span class="sd">    ...                                 [[2, 0, 2, 0], [2, 0, 1, 0], [2, 2, 2, 2]])</span>
+</span><span id="line-40"><span class="sd">    &gt;&gt;&gt; assert np.isclose(simil_scores,</span>
+</span><span id="line-41"><span class="sd">    ...                   np.array([0., 0.1967998, 0.29289322])).all()</span>
+</span><span id="line-42"><span class="sd">    """</span>
+</span><span id="line-43">
+</span><span id="line-44">    <span class="n">vectorizer</span><span class="p">:</span> <span class="n">TfidfVectorizer</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">_mk_vectorizer</span><span class="p">)</span>
+</span><span id="line-45">    <span class="n">u</span> <span class="o">=</span> <span class="n">_u</span>
+</span><span id="line-46">
+</span><span id="line-47">    <span class="k">def</span><span class="w"> </span><span class="nf">fit_vectorizer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">):</span>
+</span><span id="line-48">        <span class="bp">self</span><span class="o">.</span><span class="n">vectorizer</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
+</span><span id="line-49">        <span class="k">return</span> <span class="bp">self</span>
 </span><span id="line-50">
-</span><span id="line-51">    <span class="k">def</span><span class="w"> </span><span class="nf">peruser</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query_docs</span><span class="p">,</span> <span class="n">dist_aggreg</span><span class="o">=</span><span class="n">u</span><span class="o">.</span><span class="n">array_min</span><span class="p">):</span>
-</span><span id="line-52">        <span class="n">query_vects</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">docs_to_vect</span><span class="p">(</span><span class="n">query_docs</span><span class="p">)</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
+</span><span id="line-51">    <span class="k">def</span><span class="w"> </span><span class="nf">docs_to_vect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">):</span>
+</span><span id="line-52">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">vectorizer</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
 </span><span id="line-53">
-</span><span id="line-54">        <span class="k">def</span><span class="w"> </span><span class="nf">peruse_docs</span><span class="p">(</span><span class="n">peruse_docs</span><span class="p">):</span>
-</span><span id="line-55">            <span class="n">peruse_vects</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">docs_to_vect</span><span class="p">(</span><span class="n">peruse_docs</span><span class="p">)</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
-</span><span id="line-56">            <span class="n">doc_sims</span> <span class="o">=</span> <span class="n">cdist</span><span class="p">(</span><span class="n">query_vects</span><span class="p">,</span> <span class="n">peruse_vects</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s1">'cosine'</span><span class="p">)</span>
-</span><span id="line-57">            <span class="k">return</span> <span class="n">dist_aggreg</span><span class="p">(</span><span class="n">doc_sims</span><span class="p">)</span>
-</span><span id="line-58">
-</span><span id="line-59">        <span class="k">return</span> <span class="n">peruse_docs</span></div>
-
-</span><span id="line-60">
-</span><span id="line-61">
-</span><span id="line-62"><span class="kn">from</span><span class="w"> </span><span class="nn">slang</span><span class="w"> </span><span class="kn">import</span> <span class="n">FittableSnipper</span><span class="p">,</span> <span class="n">Snipper</span>
-</span><span id="line-63">
+</span><span id="line-54">    <span class="k">def</span><span class="w"> </span><span class="nf">simil_scores</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query_docs</span><span class="p">,</span> <span class="n">peruse_docs</span><span class="p">,</span> <span class="n">dist_aggreg</span><span class="o">=</span><span class="n">u</span><span class="o">.</span><span class="n">array_min</span><span class="p">):</span>
+</span><span id="line-55">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">peruser</span><span class="p">(</span><span class="n">query_docs</span><span class="p">,</span> <span class="n">dist_aggreg</span><span class="p">)(</span><span class="n">peruse_docs</span><span class="p">)</span>
+</span><span id="line-56">
+</span><span id="line-57">    <span class="k">def</span><span class="w"> </span><span class="nf">peruser</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query_docs</span><span class="p">,</span> <span class="n">dist_aggreg</span><span class="o">=</span><span class="n">u</span><span class="o">.</span><span class="n">array_min</span><span class="p">):</span>
+</span><span id="line-58">        <span class="n">query_vects</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">docs_to_vect</span><span class="p">(</span><span class="n">query_docs</span><span class="p">)</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
+</span><span id="line-59">
+</span><span id="line-60">        <span class="k">def</span><span class="w"> </span><span class="nf">peruse_docs</span><span class="p">(</span><span class="n">peruse_docs</span><span class="p">):</span>
+</span><span id="line-61">            <span class="n">peruse_vects</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">docs_to_vect</span><span class="p">(</span><span class="n">peruse_docs</span><span class="p">)</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
+</span><span id="line-62">            <span class="n">doc_sims</span> <span class="o">=</span> <span class="n">cdist</span><span class="p">(</span><span class="n">query_vects</span><span class="p">,</span> <span class="n">peruse_vects</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">)</span>
+</span><span id="line-63">            <span class="k">return</span> <span class="n">dist_aggreg</span><span class="p">(</span><span class="n">doc_sims</span><span class="p">)</span>
 </span><span id="line-64">
-</span><span id="line-65"><span class="c1"># SnipDocSimilScorer = DocSimilScorer</span>
-</span><span id="line-66">
-<div class="viewcode-block" id="SnipDocSimilScorer">
-<a class="viewcode-back" href="../../_autosummary/peruse.doc_simil.html#peruse.doc_simil.SnipDocSimilScorer">[docs]</a>
-</span><span id="line-67"><span class="nd">@dataclass</span>
-</span><span id="line-68"><span class="k">class</span><span class="w"> </span><span class="nc">SnipDocSimilScorer</span><span class="p">(</span><span class="n">DocSimilScorer</span><span class="p">):</span>
-</span><span id="line-69"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-70"><span class="sd">    """</span>
-</span><span id="line-71">    <span class="n">snipper</span><span class="p">:</span> <span class="n">Snipper</span> <span class="o">=</span> <span class="n">FittableSnipper</span><span class="p">()</span>
-</span><span id="line-72">    <span class="n">vectorizer</span><span class="p">:</span> <span class="n">TfidfVectorizer</span> <span class="o">=</span> <span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">token_pattern</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tokenizer</span><span class="o">=</span><span class="nb">list</span><span class="p">,</span> <span class="n">preprocessor</span><span class="o">=</span><span class="n">snips_to_str</span><span class="p">)</span>
-</span><span id="line-73">
-</span><span id="line-74">    <span class="k">def</span><span class="w"> </span><span class="nf">wfs_to_docs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wfs</span><span class="p">):</span>
-</span><span id="line-75">        <span class="k">return</span> <span class="nb">map</span><span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">map</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">snipper</span><span class="o">.</span><span class="n">wf_to_snips</span><span class="p">,</span> <span class="n">wfs</span><span class="p">))</span>
-</span><span id="line-76">
-</span><span id="line-77">    <span class="k">def</span><span class="w"> </span><span class="nf">fit_vectorizer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wfs</span><span class="p">):</span>
-</span><span id="line-78">        <span class="n">snips_collection</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">wfs_to_docs</span><span class="p">(</span><span class="n">wfs</span><span class="p">)</span>
-</span><span id="line-79">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">fit_vectorizer</span><span class="p">(</span><span class="n">snips_collection</span><span class="p">)</span>
-</span><span id="line-80">        <span class="k">return</span> <span class="bp">self</span>
-</span><span id="line-81">
-</span><span id="line-82">    <span class="k">def</span><span class="w"> </span><span class="nf">fit_snipper</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wfs</span><span class="p">):</span>
-</span><span id="line-83">        <span class="bp">self</span><span class="o">.</span><span class="n">snipper</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">wfs</span><span class="p">)</span>
-</span><span id="line-84">        <span class="k">return</span> <span class="bp">self</span>
-</span><span id="line-85">
-</span><span id="line-86">    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wfs</span><span class="p">):</span>
-</span><span id="line-87">        <span class="bp">self</span><span class="o">.</span><span class="n">fit_snipper</span><span class="p">(</span><span class="n">wfs</span><span class="p">)</span>
-</span><span id="line-88">        <span class="bp">self</span><span class="o">.</span><span class="n">fit_vectorizer</span><span class="p">(</span><span class="n">wfs</span><span class="p">)</span>
-</span><span id="line-89">        <span class="k">return</span> <span class="bp">self</span>
-</span><span id="line-90">
-</span><span id="line-91">    <span class="k">def</span><span class="w"> </span><span class="nf">docs_to_vect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wfs</span><span class="p">):</span>
-</span><span id="line-92">        <span class="n">snips_collection</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">wfs_to_docs</span><span class="p">(</span><span class="n">wfs</span><span class="p">)</span>
-</span><span id="line-93">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">docs_to_vect</span><span class="p">(</span><span class="n">snips_collection</span><span class="p">)</span></div>
+</span><span id="line-65">        <span class="k">return</span> <span class="n">peruse_docs</span></div>
 
-</span><span id="line-94">
-</span><span id="line-95">    <span class="c1"># def simil_scores(self, query_wfs, peruse_wfs, dist_aggreg=_u.array_min):</span>
-</span><span id="line-96">    <span class="c1">#     query_docs = self.wfs_to_docs(query_wfs)</span>
-</span><span id="line-97">    <span class="c1">#     peruse_docs = self.wfs_to_docs(peruse_wfs)</span>
-</span><span id="line-98">    <span class="c1">#     return super().simil_scores(query_docs, peruse_docs, dist_aggreg)</span>
-</span><span id="line-99">
+</span><span id="line-66">
+</span><span id="line-67">
+</span><span id="line-68"><span class="kn">from</span><span class="w"> </span><span class="nn">slang</span><span class="w"> </span><span class="kn">import</span> <span class="n">FittableSnipper</span><span class="p">,</span> <span class="n">Snipper</span>
+</span><span id="line-69">
+</span><span id="line-70">
+</span><span id="line-71"><span class="c1"># SnipDocSimilScorer = DocSimilScorer</span>
+</span><span id="line-72">
+</span><span id="line-73">
+</span><span id="line-74"><span class="nd">@dataclass</span>
+</span><span id="line-75"><span class="k">class</span><span class="w"> </span><span class="nc">SnipDocSimilScorer</span><span class="p">(</span><span class="n">DocSimilScorer</span><span class="p">):</span>
+</span><span id="line-76"><span class="w">    </span><span class="sd">""" """</span>
+</span><span id="line-77">
+</span><span id="line-78">    <span class="n">snipper</span><span class="p">:</span> <span class="n">Snipper</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">FittableSnipper</span><span class="p">)</span>
+</span><span id="line-79">
+</span><span id="line-80">    <span class="k">def</span><span class="w"> </span><span class="nf">wfs_to_docs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wfs</span><span class="p">):</span>
+</span><span id="line-81">        <span class="k">return</span> <span class="nb">map</span><span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">map</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">snipper</span><span class="o">.</span><span class="n">wf_to_snips</span><span class="p">,</span> <span class="n">wfs</span><span class="p">))</span>
+</span><span id="line-82">
+</span><span id="line-83">    <span class="k">def</span><span class="w"> </span><span class="nf">fit_vectorizer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wfs</span><span class="p">):</span>
+</span><span id="line-84">        <span class="n">snips_collection</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">wfs_to_docs</span><span class="p">(</span><span class="n">wfs</span><span class="p">)</span>
+</span><span id="line-85">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">fit_vectorizer</span><span class="p">(</span><span class="n">snips_collection</span><span class="p">)</span>
+</span><span id="line-86">        <span class="k">return</span> <span class="bp">self</span>
+</span><span id="line-87">
+</span><span id="line-88">    <span class="k">def</span><span class="w"> </span><span class="nf">fit_snipper</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wfs</span><span class="p">):</span>
+</span><span id="line-89">        <span class="bp">self</span><span class="o">.</span><span class="n">snipper</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">wfs</span><span class="p">)</span>
+</span><span id="line-90">        <span class="k">return</span> <span class="bp">self</span>
+</span><span id="line-91">
+</span><span id="line-92">    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wfs</span><span class="p">):</span>
+</span><span id="line-93">        <span class="bp">self</span><span class="o">.</span><span class="n">fit_snipper</span><span class="p">(</span><span class="n">wfs</span><span class="p">)</span>
+</span><span id="line-94">        <span class="bp">self</span><span class="o">.</span><span class="n">fit_vectorizer</span><span class="p">(</span><span class="n">wfs</span><span class="p">)</span>
+</span><span id="line-95">        <span class="k">return</span> <span class="bp">self</span>
+</span><span id="line-96">
+</span><span id="line-97">    <span class="k">def</span><span class="w"> </span><span class="nf">docs_to_vect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wfs</span><span class="p">):</span>
+</span><span id="line-98">        <span class="n">snips_collection</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">wfs_to_docs</span><span class="p">(</span><span class="n">wfs</span><span class="p">)</span>
+</span><span id="line-99">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">docs_to_vect</span><span class="p">(</span><span class="n">snips_collection</span><span class="p">)</span>
 </span><span id="line-100">
-</span><span id="line-101"><span class="kn">from</span><span class="w"> </span><span class="nn">py2store</span><span class="w"> </span><span class="kn">import</span> <span class="n">KvReader</span>
-</span><span id="line-102"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-</span><span id="line-103"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
-</span><span id="line-104"><span class="kn">from</span><span class="w"> </span><span class="nn">slang</span><span class="w"> </span><span class="kn">import</span> <span class="n">dflt_snips_to_str</span>
+</span><span id="line-101">    <span class="c1"># def simil_scores(self, query_wfs, peruse_wfs, dist_aggreg=_u.array_min):</span>
+</span><span id="line-102">    <span class="c1">#     query_docs = self.wfs_to_docs(query_wfs)</span>
+</span><span id="line-103">    <span class="c1">#     peruse_docs = self.wfs_to_docs(peruse_wfs)</span>
+</span><span id="line-104">    <span class="c1">#     return super().simil_scores(query_docs, peruse_docs, dist_aggreg)</span>
 </span><span id="line-105">
 </span><span id="line-106">
+</span><span id="line-107"><span class="kn">from</span><span class="w"> </span><span class="nn">py2store</span><span class="w"> </span><span class="kn">import</span> <span class="n">KvReader</span>
+</span><span id="line-108"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span id="line-109"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+</span><span id="line-110"><span class="kn">from</span><span class="w"> </span><span class="nn">slang</span><span class="w"> </span><span class="kn">import</span> <span class="n">dflt_snips_to_str</span>
+</span><span id="line-111">
+</span><span id="line-112">
 <div class="viewcode-block" id="SnipSeqStore">
 <a class="viewcode-back" href="../../_autosummary/peruse.doc_simil.html#peruse.doc_simil.SnipSeqStore">[docs]</a>
-</span><span id="line-107"><span class="nd">@dataclass</span>
-</span><span id="line-108"><span class="k">class</span><span class="w"> </span><span class="nc">SnipSeqStore</span><span class="p">(</span><span class="n">KvReader</span><span class="p">):</span>
-</span><span id="line-109">    <span class="n">snips</span><span class="p">:</span> <span class="n">Sequence</span>
-</span><span id="line-110">    <span class="n">doc_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span>
-</span><span id="line-111">
-</span><span id="line-112">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="line-113">        <span class="k">yield from</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">snips</span><span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">doc_size</span><span class="p">)</span>
-</span><span id="line-114">
-</span><span id="line-115">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
-</span><span id="line-116">        <span class="c1">#         return self.snips[k:(k + self.doc_size)]</span>
-</span><span id="line-117">        <span class="c1">#         return ' '.join(dflt_snips_to_str(self.snips[k:(k + self.doc_size)]))</span>
-</span><span id="line-118">        <span class="k">return</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dflt_snips_to_str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">snips</span><span class="p">[</span><span class="n">k</span><span class="p">:(</span><span class="n">k</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">doc_size</span><span class="p">)]))</span>
-</span><span id="line-119">
-</span><span id="line-120">    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="line-121">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">snips</span><span class="p">)</span></div>
+</span><span id="line-113"><span class="nd">@dataclass</span>
+</span><span id="line-114"><span class="k">class</span><span class="w"> </span><span class="nc">SnipSeqStore</span><span class="p">(</span><span class="n">KvReader</span><span class="p">):</span>
+</span><span id="line-115"><span class="w">    </span><span class="sd">"""The documents (windows of ``doc_size`` snips) of a snips sequence, by their start index.</span>
+</span><span id="line-116">
+</span><span id="line-117"><span class="sd">    &gt;&gt;&gt; s = SnipSeqStore([0, 1, 2, 1], doc_size=3)</span>
+</span><span id="line-118"><span class="sd">    &gt;&gt;&gt; list(s), len(s)</span>
+</span><span id="line-119"><span class="sd">    ([0, 1], 2)</span>
+</span><span id="line-120"><span class="sd">    """</span>
+</span><span id="line-121">
+</span><span id="line-122">    <span class="n">snips</span><span class="p">:</span> <span class="n">Sequence</span>
+</span><span id="line-123">    <span class="n">doc_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span>
+</span><span id="line-124">
+</span><span id="line-125">    <span class="k">def</span><span class="w"> </span><span class="nf">_keys</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="line-126">        <span class="k">return</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">snips</span><span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">doc_size</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+</span><span id="line-127">
+</span><span id="line-128">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="line-129">        <span class="k">yield from</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">()</span>
+</span><span id="line-130">
+</span><span id="line-131">    <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+</span><span id="line-132">        <span class="k">return</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">()</span>
+</span><span id="line-133">
+</span><span id="line-134">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+</span><span id="line-135">        <span class="c1">#         return self.snips[k:(k + self.doc_size)]</span>
+</span><span id="line-136">        <span class="c1">#         return ' '.join(dflt_snips_to_str(self.snips[k:(k + self.doc_size)]))</span>
+</span><span id="line-137">        <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dflt_snips_to_str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">snips</span><span class="p">[</span><span class="n">k</span> <span class="p">:</span> <span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">doc_size</span><span class="p">)]))</span>
+</span><span id="line-138">
+</span><span id="line-139">    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="line-140">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">())</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -309,7 +325,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=9fc46840"></script>
+    <script src="../../_static/documentation_options.js?v=544df88d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
