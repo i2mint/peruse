@@ -73,5 +73,12 @@ def test_the_service_takes_the_sample_rate_of_the_sound(module):
     result = twa.fit(_uploaded(INT16_WF, 16000))
     assert result["sr"] == 16000 == twa.convert_time.sr
     assert len(result["snips"]) == 12
-    # samples have the rate that was given
-    assert twa.fit(INT16_WF)["sr"] == 44100 == twa.convert_time.sr
+
+
+@pytest.mark.parametrize("module", ["slang_lite_ws", "slang_lite_py2http_ws"])
+def test_samples_have_the_sample_rate_of_the_object(module):
+    cls = importlib.import_module(f"peruse.{module}").TaggedWaveformAnalysisForWS
+    twa = cls(sr=22050, tile_size_frm=TILE, n_snips=3)
+    assert twa.fit(INT16_WF)["sr"] == 22050
+    twa.sr = 8000
+    assert twa.fit(INT16_WF)["sr"] == 8000

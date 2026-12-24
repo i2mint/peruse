@@ -95,12 +95,11 @@ class TaggedWaveformAnalysisForWS(TaggedWaveformAnalysis):
             knn_dict_perc=knn_dict_perc,
         )
         self.on_fit_return_attr = on_fit_return_attr
-        self._given_sr = sr
 
     def fit(self, wf, annots_for_tag=None, n_snips=None):
         wf, wf_sr = wf_and_sr_from(wf)
-        # a sound file knows its own sample rate
-        self.sr = self.convert_time.sr = wf_sr or self._given_sr
+        if wf_sr is not None:  # a sound file knows its own sample rate
+            self.sr = self.convert_time.sr = wf_sr
         super().fit(wf, annots_for_tag=annots_for_tag, n_snips=n_snips)
         if self.snips is not None:  # TODO: Should be a web service concern!
             if isinstance(self.snips, ndarray):
